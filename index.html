@@ -306,6 +306,9 @@ input.nilai.salah{border-color:var(--error);color:var(--error)}
   justify-content:space-between;font-size:13px;line-height:18px;
   box-shadow:0 2px 8px rgba(15,41,66,.25)}
 #spanduk-draf .draf-aksi{display:flex;gap:8px;flex:none}
+#menu-sandi-ingat{display:flex;gap:10px;align-items:center;
+  margin-top:12px;font-size:13px;line-height:18px;color:var(--teks)}
+#menu-sandi-ingat span{flex:1}
 .lapisan{position:fixed;inset:0;z-index:70;
   background:rgba(11,28,48,.45);display:flex;align-items:center;
   justify-content:center;padding:16px}
@@ -709,6 +712,10 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
       <div class="peran" id="menu-peran"></div>
     </div>
     <div id="menu-pesan" class="pesan"></div>
+    <div id="menu-sandi-ingat" class="sembunyi">
+      <span>Kata sandi Anda masih kata sandi sementara. Ganti agar akun Anda lebih aman.</span>
+      <button id="menu-sandi-ganti" class="tombol rangka kecil" type="button">Ganti Kata Sandi</button>
+    </div>
     <div class="label-seksi">Input Semester</div>
     <div class="segmen blok" id="segmen-menu">
       <button type="button" data-sem="Gasal" class="aktif">Gasal</button>
@@ -1165,7 +1172,7 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
   <div id="dialog-sandi" class="lapisan sembunyi">
     <div class="dialog-kartu">
       <h3 class="t-title-lg" style="color:var(--primary)">Ganti Kata Sandi</h3>
-      <p id="sandi-gate-teks" class="t-body-sm sembunyi" style="margin-top:8px">Kata sandi Anda adalah kata sandi sementara. Ganti dulu sebelum melanjutkan — sesudah diganti, sesi di perangkat lain berakhir.</p>
+      <p id="sandi-gate-teks" class="t-body-sm sembunyi" style="margin-top:8px">Kata sandi Anda adalah kata sandi sementara. Ganti dulu sebelum melanjutkan — sesudah diganti, sesi di perangkat lain berakhir. Boleh juga ditunda lewat Nanti Saja; gerbang ini tampil lagi pada masuk berikutnya selama kata sandi belum diganti.</p>
       <div id="sandi-pesan" class="pesan"></div>
       <label class="lbl" for="sandi-lama">Kata sandi lama</label>
       <input id="sandi-lama" class="masukan" type="password" autocomplete="current-password">
@@ -1175,6 +1182,7 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
       <input id="sandi-baru2" class="masukan" type="password" autocomplete="new-password">
       <div class="dialog-aksi">
         <button id="sandi-kirim" class="tombol tombol-blok" type="button">Ganti Kata Sandi</button>
+        <button id="sandi-nanti" class="tombol rangka tombol-blok sembunyi" type="button">Nanti Saja</button>
         <button id="sandi-batal" class="tombol rangka tombol-blok" type="button">Batal</button>
       </div>
     </div>
@@ -1250,6 +1258,7 @@ var S = {
   titiHasil: {},      // hasil terapkan titi mangsa per semester
   ingat: false,       // centang "Ingat saya": token di localStorage
   sandiGate: false,   // gerbang wajibGanti sedang aktif
+  sandiDitunda: false, // gerbang ditunda "Nanti Saja" pada sesi masuk ini
   suratUntuk: null,   // tujuan unggah surat: 'baru' | indeks entri
   suratBaruId: '',    // idSurat untuk entri absen baru
   capDaftar: null,    // cap konteks daftar terakhir (apiCap senyap)
@@ -1452,7 +1461,8 @@ function simpanSesi_() {
 function hapusSesi_() {
   S.token = ''; S.sesi = null; S.konteks = null;
   S.kelas = null; S.wali = null; S.legerCache = {}; S.legerCap = {};
-  S.rapor = null; S.lihat = null; S.sandiGate = false; S.ingat = false;
+  S.rapor = null; S.lihat = null; S.sandiGate = false;
+  S.sandiDitunda = false; S.ingat = false;
   try {
     sessionStorage.removeItem(K_TOKEN);
     sessionStorage.removeItem(K_SESI);
@@ -1730,6 +1740,7 @@ function muatKonteks(semester) {
     $('menu-wali').disabled = !j.data.rombelSaya.length;
     semuaSegmenSinkron();
     if (S.sesi && S.sesi.wajibGanti === 'YA') gerbangSandi_();
+    segarkanPengingatSandi_();
     return true;
   });
 }
@@ -1755,6 +1766,7 @@ $('btn-masuk').addEventListener('click', function () {
     }
     S.token = j.data.token;
     S.sesi = j.data.sesi;
+    S.sandiDitunda = false;
     S.semesterAktif = j.data.semesterAktif || 'Gasal';
     S.semester = S.semesterAktif;
     simpanSesi_();
@@ -3417,24 +3429,43 @@ function gantiSandiKirim_(lama, baru, baru2, btn, idPesan, sesudah) {
         simpanSesi_();
       }
       if (S.sesi) S.sesi.wajibGanti = '';
+      segarkanPengingatSandi_();
       pesan(idPesan, j.data.pesan || 'Kata sandi berhasil diganti.', true);
       if (sesudah) sesudah();
       return true;
     });
 }
 function gerbangSandi_() {
-  if (S.sandiGate) return;
+  // "Nanti Saja" menunda gerbang untuk sesi masuk ini saja:
+  // penanda hanya di ingatan laman, jadi gerbang tampil lagi
+  // pada masuk berikutnya selama sandi belum diganti.
+  if (S.sandiGate || S.sandiDitunda) return;
   S.sandiGate = true;
   bukaDialogSandi_(true);
 }
 function bukaDialogSandi_(gerbang) {
   $('sandi-gate-teks').classList.toggle('sembunyi', !gerbang);
   $('sandi-batal').classList.toggle('sembunyi', !!gerbang);
+  $('sandi-nanti').classList.toggle('sembunyi', !gerbang);
   pesan('sandi-pesan', '', false);
   $('dialog-sandi').classList.remove('sembunyi');
 }
+function segarkanPengingatSandi_() {
+  var wajib = !!(S.sesi && S.sesi.wajibGanti === 'YA');
+  $('menu-sandi-ingat').classList.toggle('sembunyi', !wajib);
+}
 $('sandi-batal').addEventListener('click', function () {
   $('dialog-sandi').classList.add('sembunyi');
+});
+$('sandi-nanti').addEventListener('click', function () {
+  S.sandiDitunda = true;
+  S.sandiGate = false;
+  $('dialog-sandi').classList.add('sembunyi');
+  segarkanPengingatSandi_();
+});
+$('menu-sandi-ganti').addEventListener('click', function () {
+  S.sandiGate = true;
+  bukaDialogSandi_(true);
 });
 $('sandi-kirim').addEventListener('click', function () {
   gantiSandiKirim_($('sandi-lama').value, $('sandi-baru').value,
