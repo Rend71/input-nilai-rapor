@@ -108,6 +108,21 @@ h1,h2,h3,p{margin:0}
   gap:2px;flex:none}
 .kepala .jam{font-size:12px;line-height:16px;font-weight:500;
   letter-spacing:.02em;color:var(--redup);white-space:nowrap}
+/* Presensi (v0.7.5): titik hijau + jumlah online di tajuk. */
+.presensi-ind{display:inline-flex;align-items:center;gap:5px;
+  font-size:11px;line-height:14px;font-weight:600;
+  color:var(--redup);white-space:nowrap}
+.presensi-titik{width:8px;height:8px;border-radius:50%;
+  background:var(--hijau);flex:none}
+.presensi-titik.abu{background:var(--garis)}
+.presensi-baris{display:flex;align-items:center;gap:8px;
+  border-top:1px solid var(--cont);padding:10px 0}
+.presensi-baris.pertama{border-top:none}
+.presensi-siapa{min-width:0;flex:1}
+.presensi-nama{font-weight:600}
+.presensi-status{flex:none;text-align:right;font-size:12px;
+  line-height:16px;color:var(--redup)}
+.presensi-status.online{color:var(--hijau);font-weight:700}
 .btn-keluar{display:inline-flex;align-items:center;gap:4px;
   background:var(--low);border:none;border-radius:8px;
   padding:6px 10px;font-size:13px;line-height:18px;font-weight:600;
@@ -702,6 +717,7 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
       </div>
       <div class="kepala-kanan">
         <span id="kepala-jam" class="jam">—</span>
+        <span id="kepala-online" class="presensi-ind" title="Pengguna yang sedang online"><span class="presensi-titik" aria-hidden="true"></span><span id="kepala-online-teks">…</span></span>
         <button id="btn-keluar" class="btn-keluar" type="button"><span class="msr k16">logout</span>Keluar</button>
       </div>
     </div>
@@ -1135,6 +1151,15 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
         <button id="btn-titi-terapkan-gasal" class="tombol tombol-blok" type="button" style="margin-top:8px">Terapkan ke Berkas Gasal</button>
         <button id="btn-titi-terapkan-genap" class="tombol tombol-blok" type="button" style="margin-top:8px">Terapkan ke Berkas Genap</button>
         <div id="titi-hasil"></div>
+      </div>
+      <!-- Presensi pengguna (v0.7.5): khusus admin -->
+      <div class="kartu">
+        <h3 class="t-title-lg" style="color:var(--primary)">Presensi Pengguna (Admin)</h3>
+        <p class="ket-kecil">Akun dengan aktivitas 5 menit terakhir terhitung online. Last access tercatat dari setiap aktivitas masuk di aplikasi ini.</p>
+        <div id="presensi-pesan" class="pesan"></div>
+        <div id="presensi-ringkasan" class="ket-kecil" style="margin-bottom:8px"></div>
+        <div id="presensi-daftar"></div>
+        <button id="btn-presensi-muat" class="tombol rangka tombol-blok" type="button" style="margin-top:12px">Muat Ulang Presensi</button>
       </div>
       <div class="kartu">
         <h3 class="t-title-lg" style="color:var(--primary)">Kelola Akun &amp; Peran (Admin)</h3>
@@ -1607,6 +1632,7 @@ function tampil(id) {
     $(v).classList.toggle('sembunyi', v !== id);
   });
   S.laman = id;
+  if (id !== 'v-login') segarkanOnline_();
   document.querySelectorAll('#navbawah button').forEach(function (b) {
     var tujuan = b.getAttribute('data-nav');
     b.classList.toggle('aktif',
@@ -3507,6 +3533,8 @@ function muatSetting() {
   var admin = !!(S.sesi && S.sesi.admin);
   $('setting-admin').classList.toggle('sembunyi', !admin);
   if (!admin) return Promise.resolve(true);
+  // Presensi selalu dimuat segar tiap Setting dibuka.
+  muatPresensi_();
   muatIsi_($('akun-daftar'));
   return apiGet('adminPengaturan').then(function (j) {
     if (!j.ok) {
@@ -3752,6 +3780,88 @@ function aksiAkun_(aksi, params, btn) {
     muatAkunDaftar_();
   });
 }
+
+// ---------- presensi: titik hijau + jumlah online (v0.7.5) ----
+// Indikator di tajuk untuk SEMUA pengguna masuk; server hanya
+// membuka JUMLAH (aksi presensi). Panggilan senyap ini (fetch
+// langsung, pola capSenyap_) sendiri terautentikasi, jadi ia
+// sekaligus detak presensi akun ini. Gagal jaringan
+// membiarkan angka lama; jeda ambil minimum 30 detik.
+var onlineTerakhirAmbil_ = 0;
+function segarkanOnline_() {
+  if (!S.token || S.laman === 'v-login') return;
+  var kini = Date.now();
+  if (kini - onlineTerakhirAmbil_ < 30000) return;
+  onlineTerakhirAmbil_ = kini;
+  fetch(EXEC_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ aksi: 'presensi', token: S.token })
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    if (j && j.ok && j.data) {
+      $('kepala-online-teks').textContent = j.data.online + ' online';
+    }
+  }).catch(function () { /* senyap: angka lama dipertahankan */ });
+}
+setInterval(function () { segarkanOnline_(); }, 60000);
+
+// ---------- Presensi pengguna (admin, v0.7.5) ----------
+var BLN_PRESENSI_ = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+  'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+function presensiRelatif_(ms) {
+  if (!ms) return 'belum pernah tercatat';
+  var selisih = Date.now() - ms;
+  if (selisih < 60000) return 'baru saja';
+  if (selisih < 3600000) {
+    return Math.floor(selisih / 60000) + ' menit lalu';
+  }
+  if (selisih < 86400000) {
+    return Math.floor(selisih / 3600000) + ' jam lalu';
+  }
+  return Math.floor(selisih / 86400000) + ' hari lalu';
+}
+function presensiKapan_(ms) {
+  if (!ms) return '—';
+  var d = new Date(ms);
+  function p(n) { return (n < 10 ? '0' : '') + n; }
+  return d.getDate() + ' ' + BLN_PRESENSI_[d.getMonth()] + ' ' +
+    d.getFullYear() + ' · ' + p(d.getHours()) + ':' +
+    p(d.getMinutes());
+}
+function muatPresensi_() {
+  return apiGet('adminPresensi').then(function (j) {
+    if (!j.ok) {
+      if (!j.sesiBerakhir) pesan('presensi-pesan', j.error, false);
+      return false;
+    }
+    var r = j.data;
+    $('presensi-ringkasan').textContent = r.online + ' dari ' +
+      r.total + ' akun online (aktivitas <= ' + r.jendelaMenit +
+      ' menit terakhir) · Dimuat ' + jamSekarang();
+    $('presensi-daftar').innerHTML = (r.daftar || []).map(
+      function (d, i) {
+        var status = d.online
+          ? '<span class="presensi-status online">Online</span>'
+          : '<span class="presensi-status">Terakhir aktif<br>' +
+            esc(presensiKapan_(d.terakhirMs)) + '<br>' +
+            esc(presensiRelatif_(d.terakhirMs)) + '</span>';
+        return '<div class="presensi-baris' +
+          (i === 0 ? ' pertama' : '') + '">' +
+          '<span class="presensi-titik' +
+          (d.online ? '' : ' abu') + '"></span>' +
+          '<span class="presensi-siapa"><span class="presensi-nama">' +
+          esc(d.nama) + '</span> <span class="akun-peran">(kode ' +
+          esc(d.kode) + ')</span><br><span class="akun-peran">' +
+          esc(d.peran) + '</span></span>' + status + '</div>';
+      }).join('') || '<p class="ket-kecil">Tidak ada data akun.</p>';
+    return true;
+  });
+}
+$('btn-presensi-muat').addEventListener('click', function () {
+  var b = $('btn-presensi-muat');
+  if (!tombolMulai_(b, 'Memuat…')) return;
+  muatPresensi_().then(function () { tombolSelesai_(b); });
+});
 
 // ---------- apiCap senyap (#12) ----------
 // Meniru pemicu klasik: saat laman menu/mapel/wali tampil, cap
