@@ -70,11 +70,13 @@ h1,h2,h3,p{margin:0}
 .login-kartu .logo{width:56px;height:56px;border-radius:12px;
   background:var(--primary-fixed);color:var(--primary2);
   display:flex;align-items:center;justify-content:center;
-  margin-bottom:12px}
+  margin:0 auto 12px}
 .login-kartu h1{font-size:22px;line-height:30px;font-weight:700;
-  color:var(--primary)}
-.login-kartu .sub1{font-size:14px;font-weight:600;margin-top:2px}
-.login-kartu .sub2{font-size:13px;color:var(--redup);margin-bottom:16px}
+  color:var(--primary);text-align:center}
+.login-kartu .sub1{font-size:14px;font-weight:600;margin-top:2px;
+  text-align:center}
+.login-kartu .sub2{font-size:13px;color:var(--redup);margin-bottom:16px;
+  text-align:center}
 .sandi{position:relative}
 .sandi .masukan{padding-right:52px}
 .sandi button{position:absolute;right:4px;top:0;height:44px;width:44px;
@@ -589,6 +591,26 @@ table.tabel-ekstra input.en{width:64px;height:44px;text-align:center;
 #v-login::after{content:"";position:absolute;inset:0;z-index:2;
   pointer-events:none;background-image:var(--grain);opacity:.05}
 
+/* ----- kunci laman Login (v0.7.7, pasangan klasik v0.7.7) -----
+   Badan laman membawa padding-bottom permanen untuk bilah
+   navigasi bawah (84px + zona aman v0.7.2), padahal bilah
+   itu berada di dalam #rangka yang tersembunyi selama
+   Login. Sisa bantalan itu membuat dokumen lebih tinggi
+   dari viewport sebesar tepat bantalannya (terukur di rig
+   393x873: scrollHeight - innerHeight = 84px statis,
+   72px klasik), sehingga laman Login bisa digeser dan
+   bidang --bg yang nyaris putih tampak di bawah bidang
+   mesh (laporan Om 8 Des 2026 pukul 20.45 WIB). Selama
+   Login tampil (kelas di-login pada body; dipasang markup
+   awal + tampilLogin()/masukAplikasi()), bantalan
+   dimatikan dan badan dikunci; #v-login menjadi wadah
+   setinggi viewport yang boleh bergeser DI DALAMNYA bila
+   kartu lebih tinggi dari layar (mis. papan ketik
+   terbuka). Laman lain tidak berubah. */
+body.di-login{overflow:hidden;padding-bottom:0}
+body.di-login #v-login{height:100dvh;overflow-y:auto;
+  overscroll-behavior:contain}
+
 /* ----- kaca Login: hanya bila backdrop-filter didukung ----- */
 @supports ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
   .login-kartu{
@@ -677,7 +699,7 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
 .tabel th{font-size:12px;text-transform:uppercase;color:var(--redup)}
 </style>
 </head>
-<body>
+<body class="di-login">
 
 <!-- ============ LOGIN ============ -->
 <section id="v-login">
@@ -1529,6 +1551,9 @@ function tampilLogin(teks) {
   tombolSelesai_($('btn-keluar'));
   $('rangka').classList.add('sembunyi');
   $('v-login').classList.remove('sembunyi');
+  // Kunci laman Login (v0.7.7): kelas di-login mematikan
+  // padding-bottom badan + mengunci geser selama Login.
+  document.body.classList.add('di-login');
   S.laman = 'v-login';
   $('in-sandi').value = '';
   pesan('login-pesan', teks || '', false);
@@ -1537,6 +1562,7 @@ function tampilLogin(teks) {
 function masukAplikasi() {
   $('v-login').classList.add('sembunyi');
   $('rangka').classList.remove('sembunyi');
+  document.body.classList.remove('di-login');
   document.querySelectorAll('.sapa-nama').forEach(function (el) {
     el.textContent = S.sesi ? S.sesi.nama : '';
   });
