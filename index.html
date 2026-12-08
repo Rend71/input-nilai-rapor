@@ -590,6 +590,69 @@ table.tabel-ekstra input.en{width:64px;height:44px;text-align:center;
 @media (min-width:1600px){
   #v-login::before{background-size:576px 576px}
 }
+
+/* ===== v2 paritas: kelas laman rapor/setting/surat/sandi ===== */
+.ingat{display:flex;gap:10px;align-items:center;margin:14px 0 4px;
+  font-size:14px;color:var(--teks);cursor:pointer}
+.ingat input{width:20px;height:20px;flex:none;accent-color:var(--teal)}
+.baris-murid{display:grid;grid-template-columns:44px 1fr auto;gap:4px;
+  align-items:center;padding:10px 8px}
+.baris-murid + .baris-murid{border-top:1px solid var(--garis)}
+.baris-murid .no-sel{display:flex;justify-content:center}
+.lencana-no{display:inline-flex;align-items:center;justify-content:center;
+  width:28px;height:28px;border-radius:50%;background:var(--primary2);
+  color:#fff;font-size:13px;font-weight:700}
+.baris-murid .nama-sel{min-width:0;overflow:hidden}
+.nama-tampil{display:block;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;font-size:14px;font-weight:600}
+.aksi-ikon{display:flex;gap:2px}
+.btn-aksi{display:inline-flex;flex-direction:column;align-items:center;
+  gap:0;min-width:48px;min-height:44px;padding:4px 6px;border:none;
+  background:none;font-size:11px;font-weight:600;cursor:pointer;
+  color:var(--primary2);border-radius:8px}
+.btn-aksi.teal{color:var(--teal)} .btn-aksi.redup{color:var(--redup)}
+.btn-aksi:disabled{opacity:.55;cursor:wait}
+.btn-aksi.sibuk{cursor:wait}
+.kepala-daftar{display:grid;grid-template-columns:44px 1fr auto;gap:4px;
+  padding:10px 8px;font-size:12px;font-weight:700;color:var(--redup);
+  text-transform:uppercase;border-bottom:1px solid var(--garis)}
+.kepala-daftar .tengah{text-align:left}.kepala-daftar .kanan{text-align:center}
+.lihat-wali{font-size:14px;line-height:22px}
+.baris-info{margin-bottom:14px}
+.baris-info .k{font-size:13px;line-height:18px;font-weight:600;color:var(--redup)}
+.baris-info .v{font-size:14px;line-height:20px}
+.akun-baris{border-top:1px solid var(--garis);padding:12px 0}
+.akun-baris.pertama{border-top:none;padding-top:2px}
+.akun-kepala{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.akun-nama{font-size:14px;font-weight:600;flex:1;min-width:160px}
+.akun-peran{font-size:12px;font-weight:500;color:var(--redup)}
+.akun-aksi,.akun-wali,.akun-reset{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.akun-wali select,.akun-reset input{flex:1;min-width:140px}
+.akun-reset .masukan{height:40px}
+.lencana-status{flex:none;font-size:11px;font-weight:700;padding:2px 8px;
+  border-radius:999px;background:var(--cont);color:var(--redup)}
+.lencana-status.admin{background:var(--primary2);color:#fff}
+.lencana-status.nonaktif{background:#fde8e8;color:var(--error)}
+.lencana-status.wajib{background:#d3f3ec;color:var(--teal)}
+.titi-baris{display:flex;align-items:flex-start;gap:8px;padding:8px 0;
+  border-top:1px solid var(--garis)}
+.titi-baris .st{flex:none;font-weight:700;min-width:64px;font-size:13px}
+.titi-baris .st.berhasil{color:var(--teal)}
+.titi-baris .st.gagal{color:var(--error)}
+.titi-baris .st.dilewati{color:var(--redup)}
+.titi-baris .isi{flex:1;min-width:0;font-size:13px}
+.titi-baris .isi .nm{font-weight:600}
+.titi-baris .isi .ps{color:var(--redup);font-size:12px}
+.bagikan-email{margin-top:16px}
+.bagikan-email-baris{display:flex;gap:8px;margin-top:6px}
+.bagikan-email-baris .masukan{flex:1;min-width:0}
+button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--card)}
+.ab-surat{margin-top:6px}
+.surat-status{font-size:12px;color:var(--teal);font-weight:600}
+.tabel{width:100%;border-collapse:collapse;font-size:13px}
+.tabel th,.tabel td{padding:8px;text-align:left;vertical-align:top;
+  border-bottom:1px solid var(--garis)}
+.tabel th{font-size:12px;text-transform:uppercase;color:var(--redup)}
 </style>
 </head>
 <body>
@@ -612,6 +675,7 @@ table.tabel-ekstra input.en{width:64px;height:44px;text-align:center;
           autocomplete="current-password">
         <button id="btn-mata" type="button" aria-label="Lihat kata sandi"><span class="msr k20">visibility_off</span></button>
       </div>
+      <label class="ingat"><input id="in-ingat" type="checkbox"> Ingat saya</label>
       <button id="btn-masuk" class="tombol tombol-blok" type="button">Masuk</button>
       <div id="api-status" class="api-status"><span class="putar kecil" aria-hidden="true"></span>Memeriksa sambungan ke server…</div>
     </div>
@@ -857,8 +921,9 @@ table.tabel-ekstra input.en{width:64px;height:44px;text-align:center;
     <div class="kepala-laman">
       <h1 class="t-headline-sm" style="text-transform:uppercase">Input Ketidakhadiran</h1>
     </div>
-    <div class="t-body-sm blok">Catat ketidakhadiran siswa. Surat keterangan yang sudah terunggah lewat aplikasi utama tetap terbaca di sini; unggah surat baru sementara lewat aplikasi utama.</div>
+    <div class="t-body-sm blok">Catat ketidakhadiran siswa. Surat keterangan dapat diunggah langsung dari laman ini lewat tombol surat pada tiap entri atau pada formulir tambah.</div>
     <div id="absen-pesan" class="pesan"></div>
+    <input id="absen-surat" type="file" accept="image/*,application/pdf" hidden>
     <div class="kartu-tabel">
       <div class="bar-tambah">
         <span class="teks" style="font-size:13px;font-weight:600;color:var(--redup)">ENTRI KETIDAKHADIRAN</span>
@@ -877,6 +942,7 @@ table.tabel-ekstra input.en{width:64px;height:44px;text-align:center;
           </select>
         </div>
         <button id="btn-absen-tambah" class="tombol rangka" type="button">+ Tambah Entri</button>
+        <div style="margin-top:8px"><button id="btn-surat-baru" class="tombol rangka kecil" type="button"><span class="msr k16">attach_file</span>Unggah Surat untuk Entri Baru</button> <span id="surat-baru-status" class="surat-status"></span></div>
       </div>
       <div class="absen-rekap" id="absen-rekap"></div>
     </div>
@@ -949,9 +1015,170 @@ table.tabel-ekstra input.en{width:64px;height:44px;text-align:center;
     <div class="kartu">
       <div class="legenda-baris"><span class="titik hijau"></span>Sudah lengkap</div>
       <div class="legenda-baris" style="margin-bottom:0"><span class="titik merah"></span>Belum lengkap</div>
-      <div class="ket-kecil" style="margin-top:8px">Unduh PDF leger sementara lewat aplikasi utama — API leger PDF belum tersedia di jalur Space.</div>
     </div>
   </section>
+
+
+  <!-- RAPOR A: PILIH ROMBEL -->
+  <section id="v-rapor-a" class="laman sembunyi">
+    <div class="blok">
+      <h1 class="t-headline-md" style="text-transform:uppercase">Lihat Rapor Kelas</h1>
+    </div>
+    <div class="label-seksi">Semester</div>
+    <div class="segmen blok" id="segmen-rapor">
+      <button type="button" data-sem="Gasal" class="aktif">Gasal</button>
+      <button type="button" data-sem="Genap">Genap</button>
+    </div>
+    <div class="baris-muat"><span class="ket-kecil" id="penanda-rapor"></span><button id="btn-muatulang-rapor" class="tombol rangka kecil" type="button">Muat ulang</button></div>
+    <div id="rapor-pesan" class="pesan"></div>
+    <div id="rapor-daftar"></div>
+  </section>
+
+  <!-- RAPOR B: DAFTAR MURID -->
+  <section id="v-rapor-b" class="laman sembunyi">
+    <button class="kembali" type="button" data-nav="rapor-a"><span class="msr k20">arrow_back</span>Kembali</button>
+    <div class="tags blok" id="rapor-b-tags" style="margin-top:16px"></div>
+    <div class="ket-kecil" id="penanda-rapor-b" style="margin-top:6px"></div>
+    <div class="kepala-laman">
+      <h1 class="t-headline-sm" style="text-transform:uppercase">Daftar Murid</h1>
+      <span class="meta" id="rapor-b-meta"></span>
+    </div>
+    <div id="rapor-b-pesan" class="pesan"></div>
+    <div class="kartu-tabel">
+      <div class="kepala-daftar"><span style="text-align:center">No</span><span class="tengah">Nama</span><span class="kanan">Rapor</span></div>
+      <div id="rapor-b-daftar"></div>
+    </div>
+  </section>
+
+  <!-- LIHAT NILAI SATU MURID -->
+  <section id="v-lihat" class="laman sembunyi">
+    <button class="kembali" type="button" data-nav="rapor-b"><span class="msr k20">arrow_back</span>Kembali</button>
+    <h1 id="lihat-judul" class="t-headline-md" style="margin-top:16px">—</h1>
+    <div class="t-body-sm blok" id="lihat-sub"></div>
+    <div id="lihat-pesan" class="pesan"></div>
+    <div class="kartu-tabel">
+      <div class="gulir-x">
+        <table class="tabel">
+          <thead><tr><th>Mapel</th><th style="width:64px">KKTP</th><th style="width:64px">Nilai</th><th>Deskripsi</th></tr></thead>
+          <tbody id="lihat-grid"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="kartu lihat-wali" id="lihat-wali"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button id="btn-ekspor-csv" class="tombol rangka kecil" type="button">Ekspor .csv</button>
+      <button id="btn-ekspor-md" class="tombol rangka kecil" type="button">Ekspor .md</button>
+      <button id="btn-lihat-pdf" class="tombol rangka kecil" type="button">Unduh PDF</button>
+      <button id="btn-lihat-bagikan" class="tombol kecil" type="button">Bagikan</button>
+    </div>
+  </section>
+
+  <!-- SETTING -->
+  <section id="v-setting" class="laman sembunyi">
+    <h1 class="t-headline-md blok">Setting</h1>
+    <div class="kartu">
+      <div class="baris-info"><div class="k">Akun</div><div class="v" id="setting-akun">—</div></div>
+      <div class="baris-info" style="margin-bottom:0"><div class="k">Folder GDrive Aktif</div><div class="v" id="setting-folder">—</div></div>
+    </div>
+    <div class="kartu">
+      <h3 class="t-title-lg" style="color:var(--primary)">Ubah Kata Sandi</h3>
+      <p class="ket-kecil">Kata sandi ini berlaku untuk aplikasi Input Nilai Rapor dan SIAKAD — daftar akunnya satu. Sesudah diganti, sesi Anda di perangkat lain berakhir.</p>
+      <div id="set-sandi-pesan" class="pesan"></div>
+      <label class="lbl" for="set-sandi-lama">Kata sandi lama</label>
+      <input id="set-sandi-lama" class="masukan" type="password" autocomplete="current-password">
+      <label class="lbl" for="set-sandi-baru">Kata sandi baru (minimal 8 karakter)</label>
+      <input id="set-sandi-baru" class="masukan" type="password" autocomplete="new-password">
+      <label class="lbl" for="set-sandi-baru2">Ulangi kata sandi baru</label>
+      <input id="set-sandi-baru2" class="masukan" type="password" autocomplete="new-password">
+      <button id="btn-ganti-sandi" class="tombol tombol-blok" type="button" style="margin-top:12px">Ganti Kata Sandi</button>
+    </div>
+    <div id="setting-admin" class="sembunyi">
+      <div class="kartu">
+        <h3 class="t-title-lg" style="color:var(--primary)">Pengaturan Rapor (Admin)</h3>
+        <div class="ket-kecil" id="penanda-setting"></div>
+        <div id="set-peng-pesan" class="pesan"></div>
+        <label class="lbl" for="set-ta">Tahun ajaran aktif</label>
+        <input id="set-ta" class="masukan" type="text">
+        <label class="lbl">Semester aktif (bawaan saat aplikasi dibuka)</label>
+        <div class="segmen blok" id="segmen-setting">
+          <button type="button" data-sem="Gasal" class="aktif">Gasal</button>
+          <button type="button" data-sem="Genap">Genap</button>
+        </div>
+        <label class="lbl" for="set-kktp">KKTP bawaan (dipakai bila mapel belum punya KKTP di berkas)</label>
+        <input id="set-kktp" class="masukan" type="number" min="0" max="100" step="1" inputmode="numeric">
+        <label class="lbl" for="set-folder-gasal">ID folder Gasal <span id="set-folder-gasal-nama" class="ket-kecil"></span></label>
+        <input id="set-folder-gasal" class="masukan" type="text" placeholder="Kosongkan untuk folder bawaan">
+        <label class="lbl" for="set-folder-genap">ID folder Genap <span id="set-folder-genap-nama" class="ket-kecil"></span></label>
+        <input id="set-folder-genap" class="masukan" type="text" placeholder="Kosongkan untuk folder bawaan">
+        <button id="btn-peng-simpan" class="tombol tombol-blok" type="button" style="margin-top:12px">Simpan Pengaturan</button>
+      </div>
+      <div class="kartu">
+        <h3 class="t-title-lg" style="color:var(--primary)">Titi Mangsa (Admin)</h3>
+        <p class="ket-kecil">Teks tersimpan di pengaturan. Tombol Terapkan menulisnya ke sel titi mangsa pada berkas semua rombel semester itu; hasil per berkas tampil di bawah dan berkas yang gagal bisa dicoba ulang satu per satu.</p>
+        <div id="set-titi-pesan" class="pesan"></div>
+        <label class="lbl" for="set-titi-gasal">Titi mangsa Gasal</label>
+        <input id="set-titi-gasal" class="masukan" type="text">
+        <label class="lbl" for="set-titi-genap">Titi mangsa Genap</label>
+        <input id="set-titi-genap" class="masukan" type="text">
+        <button id="btn-titi-simpan" class="tombol rangka tombol-blok" type="button" style="margin-top:12px">Simpan Teks Titi Mangsa</button>
+        <button id="btn-titi-terapkan-gasal" class="tombol tombol-blok" type="button" style="margin-top:8px">Terapkan ke Berkas Gasal</button>
+        <button id="btn-titi-terapkan-genap" class="tombol tombol-blok" type="button" style="margin-top:8px">Terapkan ke Berkas Genap</button>
+        <div id="titi-hasil"></div>
+      </div>
+      <div class="kartu">
+        <h3 class="t-title-lg" style="color:var(--primary)">Kelola Akun &amp; Peran (Admin)</h3>
+        <p class="ket-kecil">Perubahan menulis ke daftar akun bersama di Buku Kerja Utama dan berlaku pada masuk berikutnya; sesi lama akun yang diubah berakhir. Penugasan mapel diatur di SIAKAD, bukan di sini. Menonaktifkan akun hanya berlaku di aplikasi ini.</p>
+        <div id="akun-pesan" class="pesan"></div>
+        <div id="akun-daftar"></div>
+        <div id="akun-lain-daftar"></div>
+      </div>
+    </div>
+    <button id="btn-keluar-2" class="tombol rangka tombol-blok" type="button">Keluar</button>
+  </section>
+
+  <!-- PANEL BAGIKAN RAPOR -->
+  <div id="dialog-bagikan" class="lapisan sembunyi">
+    <div class="dialog-kartu">
+      <h3 class="t-title-lg" style="color:var(--primary)">Bagikan Rapor</h3>
+      <p id="bagikan-nama" class="t-body-sm" style="margin-top:8px"></p>
+      <div class="dialog-aksi">
+        <button id="bagikan-aplikasi" class="tombol tombol-blok" type="button">Bagikan lewat aplikasi lain</button>
+        <a id="bagikan-drive" class="tombol rangka tombol-blok" href="#" target="_blank" rel="noopener">Buka di Drive</a>
+        <button id="bagikan-salin" class="tombol rangka tombol-blok" type="button">Salin tautan Drive</button>
+        <button id="bagikan-unduh" class="tombol rangka tombol-blok" type="button">Unduh PDF</button>
+      </div>
+      <div class="bagikan-email">
+        <label class="lbl" for="bagikan-email">Kirim ke email</label>
+        <div class="bagikan-email-baris">
+          <input id="bagikan-email" class="masukan" type="email" placeholder="nama@sekolah.sch.id" autocomplete="email">
+          <button id="bagikan-kirim" class="tombol" type="button">Kirim</button>
+        </div>
+      </div>
+      <p id="bagikan-pesan" class="pesan"></p>
+      <div class="dialog-aksi">
+        <button id="bagikan-tutup" class="tombol rangka tombol-blok" type="button">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIALOG GANTI SANDI (gerbang wajibGanti + dari Setting) -->
+  <div id="dialog-sandi" class="lapisan sembunyi">
+    <div class="dialog-kartu">
+      <h3 class="t-title-lg" style="color:var(--primary)">Ganti Kata Sandi</h3>
+      <p id="sandi-gate-teks" class="t-body-sm sembunyi" style="margin-top:8px">Kata sandi Anda adalah kata sandi sementara. Ganti dulu sebelum melanjutkan — sesudah diganti, sesi di perangkat lain berakhir.</p>
+      <div id="sandi-pesan" class="pesan"></div>
+      <label class="lbl" for="sandi-lama">Kata sandi lama</label>
+      <input id="sandi-lama" class="masukan" type="password" autocomplete="current-password">
+      <label class="lbl" for="sandi-baru">Kata sandi baru (minimal 8 karakter)</label>
+      <input id="sandi-baru" class="masukan" type="password" autocomplete="new-password">
+      <label class="lbl" for="sandi-baru2">Ulangi kata sandi baru</label>
+      <input id="sandi-baru2" class="masukan" type="password" autocomplete="new-password">
+      <div class="dialog-aksi">
+        <button id="sandi-kirim" class="tombol tombol-blok" type="button">Ganti Kata Sandi</button>
+        <button id="sandi-batal" class="tombol rangka tombol-blok" type="button">Batal</button>
+      </div>
+    </div>
+  </div>
 
   <!-- SPANDUK DRAF + DIALOG -->
   <div id="spanduk-draf" class="sembunyi">
@@ -984,7 +1211,9 @@ table.tabel-ekstra input.en{width:64px;height:44px;text-align:center;
 
   <nav class="navbawah" id="navbawah">
     <button type="button" data-nav="menu" class="aktif"><span class="msr k22 isi">home</span>Menu</button>
+    <button type="button" data-nav="rapor-a"><span class="msr k22">assignment</span>Rapor</button>
     <button type="button" data-nav="leger"><span class="msr k22">table_chart</span>Leger</button>
+    <button type="button" data-nav="setting"><span class="msr k22">settings</span>Setting</button>
   </nav>
 </div>
 
@@ -1013,7 +1242,18 @@ var S = {
   catatanJenis: '',   // AKADEMIK | KARAKTER
   absenEdits: [],     // salinan kerja entri absen
   legerCache: {},     // cache leger per semester {html, folder, waktu}
-  laman: ''           // id laman yang sedang tampil
+  laman: '',          // id laman yang sedang tampil
+  rapor: null,        // {semester, rombel} rapor yang sedang dibuka
+  lihat: null,        // hasil raporLihat terakhir
+  akunRombelSemua: [],// daftar rombel untuk penetapan wali (admin)
+  setSemAktif: 'Gasal',
+  titiHasil: {},      // hasil terapkan titi mangsa per semester
+  ingat: false,       // centang "Ingat saya": token di localStorage
+  sandiGate: false,   // gerbang wajibGanti sedang aktif
+  suratUntuk: null,   // tujuan unggah surat: 'baru' | indeks entri
+  suratBaruId: '',    // idSurat untuk entri absen baru
+  capDaftar: null,    // cap konteks daftar terakhir (apiCap senyap)
+  legerCap: {}        // cap leger per semester (apiCap senyap)
 };
 
 function $(id) { return document.getElementById(id); }
@@ -1192,21 +1432,35 @@ function apiPost(obj) {
 // ---------- sesi ----------
 var K_TOKEN = 'inrc.token', K_SESI = 'inrc.sesi';
 function simpanSesi_() {
+  // Semantik klasik persis: "Ingat saya" dicentang -> token di
+  // localStorage (selamat menutup peramban); tidak -> sessionStorage
+  // (mati bersama tab). Token dibersihkan dari tempat satunya agar
+  // tidak ada salinan basi. Data sesi ringkas tetap sessionStorage.
   try {
-    if (S.token) sessionStorage.setItem(K_TOKEN, S.token);
+    if (S.token) {
+      if (S.ingat) {
+        localStorage.setItem(K_TOKEN, S.token);
+        sessionStorage.removeItem(K_TOKEN);
+      } else {
+        sessionStorage.setItem(K_TOKEN, S.token);
+        localStorage.removeItem(K_TOKEN);
+      }
+    }
     if (S.sesi) sessionStorage.setItem(K_SESI, JSON.stringify(S.sesi));
   } catch (e) {}
 }
 function hapusSesi_() {
   S.token = ''; S.sesi = null; S.konteks = null;
-  S.kelas = null; S.wali = null; S.legerCache = {};
+  S.kelas = null; S.wali = null; S.legerCache = {}; S.legerCap = {};
+  S.rapor = null; S.lihat = null; S.sandiGate = false; S.ingat = false;
   try {
     sessionStorage.removeItem(K_TOKEN);
     sessionStorage.removeItem(K_SESI);
-    Object.keys(sessionStorage).filter(function (k) {
-      return k.indexOf('inrc.draf.') === 0;
-    }).forEach(function (k) { sessionStorage.removeItem(k); });
+    localStorage.removeItem(K_TOKEN);
   } catch (e) {}
+  // Draf edit di localStorage TIDAK disentuh di sini (pola klasik):
+  // draf terikat kode pengguna pada kuncinya dan ditawarkan lagi
+  // saat konteks yang sama dibuka, walau sempat keluar.
 }
 function paksaKeluar() {
   hapusSesi_();
@@ -1267,41 +1521,60 @@ function tandaiTersimpan(nama) {
   hapusDraf(nama);
   tetapkanDasar(nama);
 }
-// Draf kerja di sessionStorage tab ini saja (pola spanduk draf
-// klien lama): suntingan yang belum disimpan selamat dari
-// pindah laman / sesi berakhir di tab yang sama, dan ditawarkan
-// untuk dipulihkan saat konteksnya dibuka lagi.
+// Draf kerja di localStorage perangkat ini (skema klasik
+// Js.html:377-522 persis): kunci 'inr-draf:<kode>:<konteks>',
+// nilai {waktu, data}, kedaluwarsa 7 hari. Draf selamat dari
+// menutup tab/peramban dan ditawarkan lewat spanduk Pulihkan
+// saat konteksnya dibuka lagi. Token TIDAK ikut skema ini —
+// token mengikuti aturan "Ingat saya" di simpanSesi_.
 function kunciDraf_(nama) {
   var o = editReg[nama];
-  return 'inrc.draf.' + nama + '.' + (o && o.kunciKonteks ? o.kunciKonteks() : '');
+  return 'inr-draf:' + (S.sesi ? S.sesi.kode : '?') + ':' + nama +
+    '|' + (o && o.kunciKonteks ? o.kunciKonteks() : '');
+}
+function bacaDraf_(nama) {
+  try {
+    var mentah = localStorage.getItem(kunciDraf_(nama));
+    if (!mentah) return null;
+    var d = JSON.parse(mentah);
+    if (!d || !d.waktu || Date.now() - d.waktu > 7 * 24 * 3600 * 1000) {
+      localStorage.removeItem(kunciDraf_(nama));
+      return null;
+    }
+    return d;
+  } catch (e) { return null; }
 }
 function tulisDraf(nama) {
   var o = editReg[nama];
   if (!o) return;
   try {
     if (editKotor(nama)) {
-      sessionStorage.setItem(kunciDraf_(nama), o.kumpulkan());
+      localStorage.setItem(kunciDraf_(nama), JSON.stringify(
+        { waktu: Date.now(), data: o.kumpulkan() }));
     } else {
-      sessionStorage.removeItem(kunciDraf_(nama));
+      localStorage.removeItem(kunciDraf_(nama));
     }
   } catch (e) {}
   statusSegar(nama);
 }
 function hapusDraf(nama) {
-  try { sessionStorage.removeItem(kunciDraf_(nama)); } catch (e) {}
+  try { localStorage.removeItem(kunciDraf_(nama)); } catch (e) {}
 }
 function cekDraf(nama) {
   var o = editReg[nama];
   if (!o || !o.terapkan) return;
-  var mentah = null;
-  try { mentah = sessionStorage.getItem(kunciDraf_(nama)); } catch (e) {}
-  if (!mentah || mentah === editDasar[nama]) return;
-  $('draf-teks').textContent = 'Ada ' + o.label +
-    ' yang belum disimpan dari kunjungan sebelumnya di tab ini.';
+  var d = bacaDraf_(nama);
+  if (!d) return;
+  if (d.data === editDasar[nama]) { hapusDraf(nama); return; }
+  var jam = new Date(d.waktu);
+  function p2(n) { return (n < 10 ? '0' : '') + n; }
+  $('draf-teks').textContent = 'Ada draf ' + o.label +
+    ' yang belum disimpan (pukul ' + p2(jam.getHours()) + ':' +
+    p2(jam.getMinutes()) + '). Pulihkan?';
   $('spanduk-draf').classList.remove('sembunyi');
   $('draf-pulihkan').onclick = function () {
     $('spanduk-draf').classList.add('sembunyi');
-    o.terapkan(mentah);
+    o.terapkan(d.data);
     statusSegar(nama);
   };
   $('draf-buang').onclick = function () {
@@ -1313,7 +1586,8 @@ function cekDraf(nama) {
 // ---------- navigasi + penjaga perubahan ----------
 var LAMAN = ['v-menu', 'v-mapel', 'v-kelas', 'v-nilai', 'v-deskripsi',
   'v-wali', 'v-rombel', 'v-statistik', 'v-catatan', 'v-absen',
-  'v-ekstra', 'v-deskkarakter', 'v-leger'];
+  'v-ekstra', 'v-deskkarakter', 'v-leger', 'v-rapor-a', 'v-rapor-b',
+  'v-lihat', 'v-setting'];
 function tampil(id) {
   LAMAN.forEach(function (v) {
     $(v).classList.toggle('sembunyi', v !== id);
@@ -1323,10 +1597,14 @@ function tampil(id) {
     var tujuan = b.getAttribute('data-nav');
     b.classList.toggle('aktif',
       (tujuan === 'menu' && id === 'v-menu') ||
+      (tujuan === 'rapor-a' && (id === 'v-rapor-a' || id === 'v-rapor-b' ||
+        id === 'v-lihat')) ||
+      (tujuan === 'setting' && id === 'v-setting') ||
       (tujuan === 'leger' && id === 'v-leger'));
   });
   $('spanduk-draf').classList.add('sembunyi');
   window.scrollTo(0, 0);
+  jadwalCapSenyap_();
 }
 function konteksDiLaman_(id) {
   return Object.keys(editReg).filter(function (nama) {
@@ -1418,7 +1696,9 @@ function segmenIkat(id, onchange) {
 }
 function semuaSegmenSinkron() {
   ['segmen-menu', 'segmen-mapel', 'segmen-wali', 'segmen-rombel',
-   'segmen-leger'].forEach(function (id) { segmenAtur(id, S.semester); });
+   'segmen-leger', 'segmen-rapor'].forEach(function (id) {
+    segmenAtur(id, S.semester);
+  });
 }
 </script>
 <script>
@@ -1442,16 +1722,14 @@ function muatKonteks(semester) {
       return false;
     }
     S.konteks = j.data;
+    if (j.data.capMapel) S.capDaftar = j.data.capMapel;
     S.semester = j.data.semester || semester;
     $('kepala-folder').textContent = j.data.folderAktif || '—';
     $('menu-peran').textContent = peranTeks_();
     $('menu-guru').disabled = !j.data.mapelSaya.length;
     $('menu-wali').disabled = !j.data.rombelSaya.length;
     semuaSegmenSinkron();
-    if (S.sesi && S.sesi.wajibGanti) {
-      pesanInfo('menu-pesan', 'Kata sandi Anda perlu diganti. ' +
-        'Penggantian kata sandi sementara lewat aplikasi utama.');
-    }
+    if (S.sesi && S.sesi.wajibGanti === 'YA') gerbangSandi_();
     return true;
   });
 }
@@ -1466,6 +1744,7 @@ $('btn-masuk').addEventListener('click', function () {
   var btn = $('btn-masuk');
   if (!tombolMulai_(btn, 'Masuk…')) return;
   pesan('login-pesan', '', false);
+  S.ingat = !!($('in-ingat') && $('in-ingat').checked);
   apiPost({ aksi: 'login', kode: kode, sandi: sandi }).then(function (j) {
     if (!j.ok) {
       tombolSelesai_(btn);
@@ -1512,6 +1791,10 @@ function keluar() {
   }
 }
 $('btn-keluar').addEventListener('click', function () {
+  if (!tombolMulai_($('btn-keluar'), 'Keluar…')) return;
+  pergi('v-login', keluar);
+});
+$('btn-keluar-2').addEventListener('click', function () {
   if (!tombolMulai_($('btn-keluar'), 'Keluar…')) return;
   pergi('v-login', keluar);
 });
@@ -2148,6 +2431,7 @@ function renderAbsen(segar) {
     return '<div class="baris-absen"><div class="tumbuh">' +
       '<span class="nama-absen">' + esc(e.nama) + '</span>' +
       (e.idSurat ? '<span class="lencana-surat"><span class="msr k16">attach_file</span>Surat terlampir</span>' : '') +
+      '<button class="tombol rangka kecil ab-surat" type="button" data-idx="' + idx + '"><span class="msr k16">attach_file</span>' + (e.idSurat ? 'Ganti Surat' : 'Unggah Surat') + '</button>' +
       '<div class="kontrol">' +
       '<input type="date" class="ab-tanggal" data-idx="' + idx + '" value="' + esc(e.tanggal) + '">' +
       '<select class="ab-ket" data-idx="' + idx + '">' +
@@ -2169,6 +2453,12 @@ function renderAbsen(segar) {
       S.absenEdits[Number(sel.dataset.idx)].ket = sel.value;
       renderRekapAbsen_();
       tulisDraf('absen');
+    });
+  });
+  document.querySelectorAll('.ab-surat').forEach(function (b) {
+    b.addEventListener('click', function () {
+      S.suratUntuk = Number(b.dataset.idx);
+      $('absen-surat').click();
     });
   });
   document.querySelectorAll('.ab-hapus').forEach(function (b) {
@@ -2228,7 +2518,9 @@ $('btn-absen-tambah').addEventListener('click', function () {
   }
   var m = (S.wali.murid || []).filter(function (x) { return x.nis === nis; })[0];
   S.absenEdits.push({ nis: nis, nama: m ? m.nama : nis,
-    tanggal: tanggal, ket: ket, idSurat: '' });
+    tanggal: tanggal, ket: ket, idSurat: S.suratBaruId || '' });
+  S.suratBaruId = '';
+  $('surat-baru-status').textContent = '';
   renderAbsen(false);
   tetapkanUlangAbsen_();
 });
@@ -2465,6 +2757,7 @@ function muatLeger(paksa) {
     $('kepala-folder').textContent = c.folder;
     $('penanda-leger').textContent = 'Dimuat ' + c.waktu;
     $('leger-daftar').innerHTML = c.html;
+    pasangLegerPdf_();
     pesan('leger-pesan', '', false);
     return Promise.resolve(true);
   }
@@ -2475,6 +2768,7 @@ function muatLeger(paksa) {
       return false;
     }
     $('kepala-folder').textContent = j.data.folderAktif || '—';
+    if (j.data.cap) S.legerCap[sem] = j.data.cap;
     var waktu = jamSekarang();
     $('penanda-leger').textContent = 'Dimuat ' + waktu;
     var html = (j.data.daftar || []).map(function (r) {
@@ -2483,14 +2777,16 @@ function muatLeger(paksa) {
           '</b><span class="persen">' + esc(r.alasan || '') +
           '</span><span class="titik merah"></span></div>';
       }
-      return '<div class="btn-leger"><b>' + esc(r.rombel) +
+      return '<button type="button" class="btn-leger" data-leger="' +
+        esc(r.rombel) + '"><b>' + esc(r.rombel) +
         '</b><span class="persen">Nilai ' + esc(r.persenNilai) +
         '% • Catatan ' + esc(r.persenCatatan) + '% • ' +
-        esc(r.murid) + ' murid</span>' +
+        esc(r.murid) + ' murid — ketuk untuk unduh PDF</span>' +
         '<span class="titik ' + (r.lengkap ? 'hijau' : 'merah') +
-        '"></span></div>';
+        '"></span></button>';
     }).join('') || '<div class="kartu">Tidak ada rombel yang dapat Anda lihat.</div>';
     $('leger-daftar').innerHTML = html;
+    pasangLegerPdf_();
     S.legerCache[sem] = {
       html: html, folder: j.data.folderAktif || '—', waktu: waktu
     };
@@ -2648,6 +2944,12 @@ document.querySelectorAll('[data-nav]').forEach(function (b) {
       pergi('v-menu', function () { tampil('v-menu'); });
     } else if (tujuan === 'leger') {
       pergi('v-leger', function () { tampil('v-leger'); muatLeger(); });
+    } else if (tujuan === 'rapor-a') {
+      pergi('v-rapor-a', function () { tampil('v-rapor-a'); muatRaporDaftar(); });
+    } else if (tujuan === 'rapor-b') {
+      pergi('v-rapor-b', function () { tampil('v-rapor-b'); });
+    } else if (tujuan === 'setting') {
+      pergi('v-setting', function () { tampil('v-setting'); muatSetting(); });
     } else if (tujuan === 'mapel') {
       pergi('v-mapel', function () { renderMapel(); tampil('v-mapel'); });
     } else if (tujuan === 'kelas') {
@@ -2681,6 +2983,7 @@ segmenIkat('segmen-rombel', function (nilai) {
   });
 });
 segmenIkat('segmen-leger', function () { muatLeger(true); });
+segmenIkat('segmen-rapor', function () { muatRaporDaftar(); });
 
 // ---------- jam kepala ----------
 function segarkanJam() {
@@ -2691,6 +2994,807 @@ function segarkanJam() {
 }
 setInterval(segarkanJam, 1000);
 segarkanJam();
+
+
+// ================= v2 PARITAS: rapor, leger PDF, surat, sandi,
+// setting, apiCap senyap =================
+// Semua aksi baru mengikuti kontrak API v0.7.0: baca GET, tulis
+// POST text/plain JSON; amplop {ok,data|error}; konflik ditangani
+// pola yang ada; sesiBerakhir ditangani tanganiAmplop_.
+
+function unduhBase64_(nama, base64, mime) {
+  var byte = atob(base64);
+  var arr = new Uint8Array(byte.length);
+  for (var i = 0; i < byte.length; i++) arr[i] = byte.charCodeAt(i);
+  var url = URL.createObjectURL(new Blob([arr], { type: mime }));
+  var a = document.createElement('a');
+  a.href = url; a.download = nama;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+}
+function eksporTeks_(nama, isi, mime) {
+  var url = URL.createObjectURL(new Blob([isi], { type: mime }));
+  var a = document.createElement('a');
+  a.href = url; a.download = nama;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+}
+function grupTingkat_(daftar) {
+  var grup = {};
+  (daftar || []).forEach(function (d) {
+    var t = String(d.rombel || '').split('-')[0];
+    if (!grup[t]) grup[t] = [];
+    grup[t].push(d);
+  });
+  return grup;
+}
+
+// ---------- Rapor A: pilih rombel (#24) ----------
+function muatRaporDaftar() {
+  muatIsi_($('rapor-daftar'));
+  return apiGet('raporRombel').then(function (j) {
+    if (!j.ok) {
+      if (!j.sesiBerakhir) pesan('rapor-pesan', j.error, false);
+      $('rapor-daftar').innerHTML = '';
+      return false;
+    }
+    $('penanda-rapor').textContent = 'Dimuat ' + jamSekarang();
+    var daftar = j.data.daftar || [];
+    if (!daftar.length) {
+      $('rapor-daftar').innerHTML =
+        '<div class="kartu">Tidak ada rombel terjangkau.</div>';
+      return true;
+    }
+    var grup = grupTingkat_(daftar), html = '';
+    ['X', 'XI', 'XII'].forEach(function (t) {
+      if (!grup[t]) return;
+      html += '<div class="kartu"><div class="kepala-laman">' +
+        '<span class="t-headline-sm">Tingkat ' + esc(t) + '</span>' +
+        '<span class="meta">' + grup[t].length + ' Rombel</span></div>';
+      grup[t].forEach(function (d) {
+        html += '<button class="item" type="button" data-rombel="' +
+          esc(d.rombel) + '"><span class="isi"><b>' + esc(d.rombel) +
+          '</b><small>' + esc(d.murid) + ' murid</small></span>' +
+          '<span class="msr k22 panah">chevron_right</span></button>';
+      });
+      html += '</div>';
+    });
+    $('rapor-daftar').innerHTML = html;
+    document.querySelectorAll('#rapor-daftar .item').forEach(function (b) {
+      b.addEventListener('click', function () {
+        muatRaporMurid(b.getAttribute('data-rombel'));
+      });
+    });
+    return true;
+  });
+}
+$('btn-muatulang-rapor').addEventListener('click', function () {
+  var btn = $('btn-muatulang-rapor');
+  if (!tombolMulai_(btn, 'Memuat…')) return;
+  muatRaporDaftar().then(function () { tombolSelesai_(btn); });
+});
+
+// ---------- Rapor B: daftar murid (#25) ----------
+function muatRaporMurid(rombel) {
+  muatTampil('Memuat daftar murid…');
+  return apiGet('raporMurid', { semester: S.semester, rombel: rombel })
+    .then(function (j) {
+      muatSembunyi();
+      if (!j.ok) {
+        if (!j.sesiBerakhir) pesan('rapor-pesan', j.error, false);
+        return false;
+      }
+      S.rapor = { semester: j.data.semester, rombel: j.data.rombel };
+      if (j.data.folderAktif) $('kepala-folder').textContent = j.data.folderAktif;
+      $('rapor-b-tags').innerHTML = tagsHtml(j.data.semester, j.data.rombel);
+      $('penanda-rapor-b').textContent = 'Dimuat ' + jamSekarang();
+      $('rapor-b-meta').textContent = (j.data.murid || []).length + ' Siswa';
+      if (j.data.peringatan && j.data.peringatan.length) {
+        pesan('rapor-b-pesan', 'Peringatan berkas: ' +
+          j.data.peringatan.join(' '), false);
+      } else pesan('rapor-b-pesan', '', false);
+      $('rapor-b-daftar').innerHTML = (j.data.murid || []).map(function (m, i) {
+        return '<div class="baris-murid">' +
+          '<span class="no-sel"><span class="lencana-no">' + (i + 1) +
+          '</span></span><span class="nama-sel">' +
+          '<span class="nama-tampil" title="' + esc(m.nama) + '">' +
+          esc(m.nama) + '</span></span><span class="aksi-ikon">' +
+          '<button class="btn-aksi teal" type="button" data-aksi="lihat" data-nis="' +
+          esc(m.nis) + '"><span class="msr k20">visibility</span>Lihat</button>' +
+          '<button class="btn-aksi" type="button" data-aksi="unduh" data-nis="' +
+          esc(m.nis) + '"><span class="msr k20">download</span>PDF</button>' +
+          '<button class="btn-aksi redup" type="button" data-aksi="bagikan" data-nis="' +
+          esc(m.nis) + '"><span class="msr k20">share</span>Bagikan</button>' +
+          '</span></div>';
+      }).join('');
+      document.querySelectorAll('#rapor-b-daftar [data-aksi]')
+        .forEach(function (b) {
+          b.addEventListener('click', function () {
+            aksiRaporMurid_(b.getAttribute('data-aksi'),
+              b.getAttribute('data-nis'), b);
+          });
+        });
+      tampil('v-rapor-b');
+      return true;
+    });
+}
+
+// ---------- Pratinjau rapor (#26) + ekspor (#27) + PDF (#28) ----------
+function aksiRaporMurid_(aksi, nis, btn) {
+  var rp = S.rapor;
+  if (!rp) return;
+  if (aksi === 'lihat') {
+    muatTampil('Memuat rapor…');
+    apiGet('raporLihat', { semester: rp.semester, rombel: rp.rombel, nis: nis })
+      .then(function (j) {
+        muatSembunyi();
+        if (!j.ok) {
+          if (!j.sesiBerakhir) pesan('rapor-b-pesan', j.error, false);
+          return;
+        }
+        S.lihat = j.data;
+        renderLihat_();
+        tampil('v-lihat');
+      });
+    return;
+  }
+  if (!tombolMulai_(btn, 'Membuat…')) return;
+  apiPost({ aksi: aksi === 'bagikan' ? 'raporBagikan' : 'raporPdf',
+    semester: rp.semester, rombel: rp.rombel, nis: nis }).then(function (j) {
+    tombolSelesai_(btn);
+    if (!j.ok) {
+      if (!j.sesiBerakhir) pesan('rapor-b-pesan', j.error, false);
+      return;
+    }
+    if (aksi === 'unduh') {
+      unduhBase64_(j.data.nama, j.data.base64, 'application/pdf');
+      pesan('rapor-b-pesan', 'PDF diunduh: ' + j.data.nama, true);
+    } else {
+      pesan('rapor-b-pesan', 'PDF siap dibagikan: ' + j.data.nama, true);
+      bukaPanelBagikan_(j.data);
+    }
+  });
+}
+function renderLihat_() {
+  var r = S.lihat;
+  if (!r) return;
+  $('lihat-judul').textContent = r.murid.nama;
+  $('lihat-sub').textContent = r.rombel + ' • ' + r.semester +
+    ' • NIS ' + r.murid.nis;
+  pesan('lihat-pesan', '', false);
+  $('lihat-grid').innerHTML = (r.baris || []).map(function (b) {
+    return '<tr><td>' + esc(b.mapel) + '</td><td>' +
+      (b.kktp === null || b.kktp === undefined ? '—' : esc(b.kktp)) +
+      '</td><td><b>' + (b.nilai === '' || b.nilai === null ||
+        b.nilai === undefined ? '—' : esc(b.nilai)) + '</b></td><td>' +
+      esc(b.deskripsi) + '</td></tr>';
+  }).join('');
+  var wd = r.wali || {};
+  $('lihat-wali').innerHTML =
+    '<b>Catatan Akademik:</b> ' + esc(wd.akademik || '—') +
+    '<br><b>Ketidakhadiran:</b> S ' + (wd.s || 0) + ' • I ' +
+    (wd.i || 0) + ' • TK ' + (wd.a || 0) +
+    '<br><b>Ekstrakurikuler:</b> ' +
+    esc([wd.ekskul1Nama, wd.ekskul2Nama].filter(Boolean).join(', ') || '—') +
+    '<br><b>Catatan Perkembangan Karakter:</b> ' +
+    esc(wd.catatanKarakter || '—');
+}
+$('btn-ekspor-csv').addEventListener('click', function () {
+  var r = S.lihat;
+  if (!r) return;
+  var baris = [['Mapel', 'KKTP', 'Nilai', 'Deskripsi']];
+  r.baris.forEach(function (b) {
+    baris.push([b.mapel, b.kktp === null ? '' : b.kktp, b.nilai, b.deskripsi]);
+  });
+  var csv = baris.map(function (row) {
+    return row.map(function (c) {
+      return '"' + String(c === null || c === undefined ? '' : c)
+        .replace(/"/g, '""') + '"';
+    }).join(',');
+  }).join('\r\n');
+  eksporTeks_('Nilai ' + r.murid.nama + '.csv', csv, 'text/csv');
+});
+$('btn-ekspor-md').addEventListener('click', function () {
+  var r = S.lihat;
+  if (!r) return;
+  var md = '# Nilai ' + r.murid.nama + '\n\n' + r.rombel + ' • ' +
+    r.semester + ' • NIS ' + r.murid.nis + '\n\n' +
+    '| Mapel | KKTP | Nilai | Deskripsi |\n|---|---|---|---|\n' +
+    r.baris.map(function (b) {
+      return '| ' + b.mapel + ' | ' + (b.kktp === null ? '' : b.kktp) +
+        ' | ' + b.nilai + ' | ' +
+        String(b.deskripsi || '').replace(/\|/g, '\\|') + ' |';
+    }).join('\n');
+  eksporTeks_('Nilai ' + r.murid.nama + '.md', md, 'text/markdown');
+});
+$('btn-lihat-pdf').addEventListener('click', function () {
+  var r = S.lihat;
+  if (!r) return;
+  var btn = $('btn-lihat-pdf');
+  if (!tombolMulai_(btn, 'Membuat…')) return;
+  apiPost({ aksi: 'raporPdf', semester: r.semester, rombel: r.rombel,
+    nis: r.murid.nis }).then(function (j) {
+    tombolSelesai_(btn);
+    if (!j.ok) {
+      if (!j.sesiBerakhir) pesan('lihat-pesan', j.error, false);
+      return;
+    }
+    unduhBase64_(j.data.nama, j.data.base64, 'application/pdf');
+    pesan('lihat-pesan', 'PDF diunduh: ' + j.data.nama, true);
+  });
+});
+$('btn-lihat-bagikan').addEventListener('click', function () {
+  var r = S.lihat;
+  if (!r) return;
+  var btn = $('btn-lihat-bagikan');
+  if (!tombolMulai_(btn, 'Membuat…')) return;
+  apiPost({ aksi: 'raporBagikan', semester: r.semester, rombel: r.rombel,
+    nis: r.murid.nis }).then(function (j) {
+    tombolSelesai_(btn);
+    if (!j.ok) {
+      if (!j.sesiBerakhir) pesan('lihat-pesan', j.error, false);
+      return;
+    }
+    bukaPanelBagikan_(j.data);
+  });
+});
+
+// ---------- Panel bagikan (#29, #30) ----------
+var bagikan_ = null;
+function bukaPanelBagikan_(r) {
+  bagikan_ = { nama: r.nama, base64: r.base64, url: r.url, id: r.id };
+  $('bagikan-nama').textContent = r.nama;
+  $('bagikan-drive').href = r.url;
+  $('bagikan-email').value = '';
+  pesan('bagikan-pesan', '', true);
+  $('dialog-bagikan').classList.remove('sembunyi');
+}
+function tutupPanelBagikan_() {
+  $('dialog-bagikan').classList.add('sembunyi');
+}
+$('bagikan-tutup').addEventListener('click', tutupPanelBagikan_);
+$('dialog-bagikan').addEventListener('click', function (e) {
+  if (e.target === this) tutupPanelBagikan_();
+});
+$('bagikan-unduh').addEventListener('click', function () {
+  if (!bagikan_) return;
+  unduhBase64_(bagikan_.nama, bagikan_.base64, 'application/pdf');
+  pesan('bagikan-pesan', 'PDF diunduh: ' + bagikan_.nama, true);
+});
+function salinCadangan_(teks) {
+  var ta = document.createElement('textarea');
+  ta.value = teks;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+}
+$('bagikan-salin').addEventListener('click', function () {
+  if (!bagikan_) return;
+  var url = bagikan_.url;
+  function beres() { pesan('bagikan-pesan', 'Tautan Drive disalin.', true); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(url).then(beres, function () {
+      salinCadangan_(url); beres();
+    });
+  } else { salinCadangan_(url); beres(); }
+});
+$('bagikan-aplikasi').addEventListener('click', function () {
+  if (!bagikan_) return;
+  var byte = atob(bagikan_.base64);
+  var arr = new Uint8Array(byte.length);
+  for (var i = 0; i < byte.length; i++) arr[i] = byte.charCodeAt(i);
+  var berkas = new File([new Blob([arr], { type: 'application/pdf' })],
+    bagikan_.nama, { type: 'application/pdf' });
+  if (navigator.canShare && navigator.canShare({ files: [berkas] })) {
+    navigator.share({ files: [berkas], title: bagikan_.nama })
+      .catch(function (e) {
+        if (e && e.name === 'AbortError') return;
+        pesan('bagikan-pesan', 'Berbagi gagal: ' +
+          (e && e.message ? e.message : e), false);
+      });
+  } else {
+    pesan('bagikan-pesan', 'Peramban ini tidak mendukung berbagi berkas ' +
+      'langsung. Gunakan Unduh PDF, tautan Drive, atau kirim ke email.', false);
+  }
+});
+$('bagikan-kirim').addEventListener('click', function () {
+  if (!bagikan_) return;
+  var alamat = $('bagikan-email').value.trim();
+  if (!alamat) { pesan('bagikan-pesan', 'Isi alamat email dulu.', false); return; }
+  var btn = $('bagikan-kirim');
+  if (!tombolMulai_(btn, 'Mengirim…')) return;
+  apiPost({ aksi: 'raporEmail', idBerkasPdf: bagikan_.id, alamat: alamat })
+    .then(function (j) {
+      tombolSelesai_(btn);
+      if (!j.ok) {
+        if (!j.sesiBerakhir) pesan('bagikan-pesan', j.error, false);
+        return;
+      }
+      pesan('bagikan-pesan', 'Email terkirim ke ' + alamat + '.', true);
+    });
+});
+
+// ---------- PDF leger per rombel (#23) ----------
+function pasangLegerPdf_() {
+  document.querySelectorAll('#leger-daftar [data-leger]').forEach(function (b) {
+    if (b.dataset.terpasang) return;
+    b.dataset.terpasang = '1';
+    b.addEventListener('click', function () {
+      if (!tombolMulai_(b, 'Membuat PDF…')) return;
+      apiPost({ aksi: 'legerPdf', semester: S.semester,
+        rombel: b.getAttribute('data-leger') }).then(function (j) {
+        tombolSelesai_(b);
+        if (!j.ok) {
+          if (!j.sesiBerakhir) pesan('leger-pesan', j.error, false);
+          return;
+        }
+        unduhBase64_(j.data.nama, j.data.base64, 'application/pdf');
+        pesan('leger-pesan', 'Leger diunduh: ' + j.data.nama, true);
+      });
+    });
+  });
+}
+
+// ---------- Unggah surat (#19) ----------
+$('btn-surat-baru').addEventListener('click', function () {
+  S.suratUntuk = 'baru';
+  $('absen-surat').click();
+});
+$('absen-surat').addEventListener('change', function () {
+  var berkas = this.files[0];
+  this.value = '';
+  if (!berkas || S.suratUntuk === null || !S.wali) return;
+  var w = S.wali, tujuan = S.suratUntuk;
+  S.suratUntuk = null;
+  muatTampil('Mengunggah surat…');
+  var rd = new FileReader();
+  rd.onload = function () {
+    apiPost({ aksi: 'unggahSurat', semester: w.semester, rombel: w.rombel,
+      nama: berkas.name, dataUrl: rd.result }).then(function (j) {
+      muatSembunyi();
+      if (!j.ok) {
+        if (j.konflik) {
+          pesan('absen-pesan', j.error, false);
+          muatWali().then(function (ok) { if (ok) bukaAbsenSegar_(); });
+          return;
+        }
+        if (!j.sesiBerakhir) pesan('absen-pesan', j.error, false);
+        return;
+      }
+      // Unggah menulis LOG ke master: cap wali bergeser — pakai
+      // cap balikan agar simpan absen tidak tertolak konflik semu.
+      if (j.data.cap && S.wali) S.wali.cap = j.data.cap;
+      if (tujuan === 'baru') {
+        S.suratBaruId = j.data.idSurat;
+        $('surat-baru-status').textContent =
+          'Surat terlampir: ' + (j.data.nama || berkas.name);
+      } else if (S.absenEdits[tujuan]) {
+        S.absenEdits[tujuan].idSurat = j.data.idSurat;
+        renderAbsen(false);
+        tetapkanUlangAbsen_();
+      }
+      pesan('absen-pesan', 'Surat terunggah (belum disimpan).', true);
+    });
+  };
+  rd.onerror = function () {
+    muatSembunyi();
+    pesan('absen-pesan', 'Berkas surat tidak terbaca.', false);
+  };
+  rd.readAsDataURL(berkas);
+});
+
+// ---------- Ganti sandi (#31) + gerbang wajibGanti (#32) ----------
+function gantiSandiKirim_(lama, baru, baru2, btn, idPesan, sesudah) {
+  if (!lama || !baru) {
+    pesan(idPesan, 'Isi kata sandi lama dan baru.', false);
+    return Promise.resolve(false);
+  }
+  if (baru.length < 8) {
+    pesan(idPesan, 'Kata sandi baru minimal 8 karakter.', false);
+    return Promise.resolve(false);
+  }
+  if (baru !== baru2) {
+    pesan(idPesan, 'Ulangi kata sandi baru tidak sama.', false);
+    return Promise.resolve(false);
+  }
+  if (baru === lama) {
+    pesan(idPesan, 'Kata sandi baru harus berbeda dari yang lama.', false);
+    return Promise.resolve(false);
+  }
+  if (!tombolMulai_(btn, 'Mengganti…')) return Promise.resolve(false);
+  return apiPost({ aksi: 'gantiSandi', sandiLama: lama, sandiBaru: baru })
+    .then(function (j) {
+      tombolSelesai_(btn);
+      if (!j.ok) {
+        if (!j.sesiBerakhir) pesan(idPesan, j.error, false);
+        return false;
+      }
+      // Server menerbitkan token baru dan mematikan sesi lain.
+      if (j.data.token) {
+        S.token = j.data.token;
+        if (j.data.sesi) S.sesi = j.data.sesi;
+        simpanSesi_();
+      }
+      if (S.sesi) S.sesi.wajibGanti = '';
+      pesan(idPesan, j.data.pesan || 'Kata sandi berhasil diganti.', true);
+      if (sesudah) sesudah();
+      return true;
+    });
+}
+function gerbangSandi_() {
+  if (S.sandiGate) return;
+  S.sandiGate = true;
+  bukaDialogSandi_(true);
+}
+function bukaDialogSandi_(gerbang) {
+  $('sandi-gate-teks').classList.toggle('sembunyi', !gerbang);
+  $('sandi-batal').classList.toggle('sembunyi', !!gerbang);
+  pesan('sandi-pesan', '', false);
+  $('dialog-sandi').classList.remove('sembunyi');
+}
+$('sandi-batal').addEventListener('click', function () {
+  $('dialog-sandi').classList.add('sembunyi');
+});
+$('sandi-kirim').addEventListener('click', function () {
+  gantiSandiKirim_($('sandi-lama').value, $('sandi-baru').value,
+    $('sandi-baru2').value, $('sandi-kirim'), 'sandi-pesan',
+    function () {
+      $('sandi-lama').value = ''; $('sandi-baru').value = '';
+      $('sandi-baru2').value = '';
+      var tadiGerbang = S.sandiGate;
+      S.sandiGate = false;
+      $('dialog-sandi').classList.add('sembunyi');
+      if (tadiGerbang) {
+        pesanInfo('menu-pesan', 'Kata sandi sudah diganti. Terima kasih.');
+      }
+    });
+});
+$('btn-ganti-sandi').addEventListener('click', function () {
+  gantiSandiKirim_($('set-sandi-lama').value, $('set-sandi-baru').value,
+    $('set-sandi-baru2').value, $('btn-ganti-sandi'), 'set-sandi-pesan',
+    function () {
+      $('set-sandi-lama').value = ''; $('set-sandi-baru').value = '';
+      $('set-sandi-baru2').value = '';
+      if (S.sandiGate) {
+        S.sandiGate = false;
+        $('dialog-sandi').classList.add('sembunyi');
+      }
+    });
+});
+
+// ---------- Setting (#33–#40) ----------
+function muatSetting() {
+  if (S.sesi) {
+    $('setting-akun').textContent = S.sesi.nama + ' (kode ' + S.sesi.kode + ')';
+  }
+  $('setting-folder').textContent = $('kepala-folder').textContent;
+  var admin = !!(S.sesi && S.sesi.admin);
+  $('setting-admin').classList.toggle('sembunyi', !admin);
+  if (!admin) return Promise.resolve(true);
+  muatIsi_($('akun-daftar'));
+  return apiGet('adminPengaturan').then(function (j) {
+    if (!j.ok) {
+      if (!j.sesiBerakhir) pesan('set-peng-pesan', j.error, false);
+      return false;
+    }
+    isiFormPengaturan_(j.data.pengaturan);
+    $('penanda-setting').textContent = 'Dimuat ' + jamSekarang();
+    return muatAkunDaftar_();
+  });
+}
+function isiFormPengaturan_(p) {
+  if (!p) return;
+  $('set-ta').value = p.ta || '';
+  S.setSemAktif = p.semesterAktif || 'Gasal';
+  segmenAtur('segmen-setting', S.setSemAktif);
+  $('set-kktp').value = p.kktpBawaan;
+  $('set-folder-gasal').value = p.folderGasal || '';
+  $('set-folder-genap').value = p.folderGenap || '';
+  $('set-folder-gasal-nama').textContent = '— terpakai: ' + (p.folderGasalNama || '');
+  $('set-folder-genap-nama').textContent = '— terpakai: ' + (p.folderGenapNama || '');
+  $('set-titi-gasal').value = (p.titiMangsa && p.titiMangsa.Gasal) || '';
+  $('set-titi-genap').value = (p.titiMangsa && p.titiMangsa.Genap) || '';
+  if (p.folderGasalNama || p.folderGenapNama) {
+    $('setting-folder').textContent =
+      (S.semester === 'Genap' ? p.folderGenapNama : p.folderGasalNama) ||
+      $('kepala-folder').textContent;
+  }
+}
+document.querySelectorAll('#segmen-setting button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    S.setSemAktif = b.getAttribute('data-sem');
+    segmenAtur('segmen-setting', S.setSemAktif);
+  });
+});
+function segarkanSesudahPengaturan_(j) {
+  isiFormPengaturan_(j.data.pengaturan);
+  if (j.data.pengaturan && j.data.pengaturan.semesterAktif &&
+      j.data.pengaturan.semesterAktif !== S.semesterAktif) {
+    // Semester bawaan server berubah: muat ulang konteks menu.
+    muatKonteks(S.semester);
+  }
+}
+$('btn-peng-simpan').addEventListener('click', function () {
+  var btn = $('btn-peng-simpan');
+  if (!tombolMulai_(btn, 'Menyimpan…')) return;
+  apiPost({ aksi: 'adminPengaturanSimpan', data: {
+    ta: $('set-ta').value.trim(),
+    semesterAktif: S.setSemAktif,
+    kktpBawaan: $('set-kktp').value,
+    folderGasal: $('set-folder-gasal').value.trim(),
+    folderGenap: $('set-folder-genap').value.trim()
+  } }).then(function (j) {
+    tombolSelesai_(btn);
+    if (!j.ok) {
+      if (!j.sesiBerakhir) pesan('set-peng-pesan', j.error, false);
+      return;
+    }
+    S.legerCache = {};
+    segarkanSesudahPengaturan_(j);
+    $('penanda-setting').textContent = 'Dimuat ' + jamSekarang();
+    pesan('set-peng-pesan', j.data.pesan || 'Pengaturan tersimpan.', true);
+  });
+});
+$('btn-titi-simpan').addEventListener('click', function () {
+  var btn = $('btn-titi-simpan');
+  if (!tombolMulai_(btn, 'Menyimpan…')) return;
+  apiPost({ aksi: 'adminPengaturanSimpan', data: {
+    titiGasal: $('set-titi-gasal').value,
+    titiGenap: $('set-titi-genap').value
+  } }).then(function (j) {
+    tombolSelesai_(btn);
+    if (!j.ok) {
+      if (!j.sesiBerakhir) pesan('set-titi-pesan', j.error, false);
+      return;
+    }
+    isiFormPengaturan_(j.data.pengaturan);
+    pesan('set-titi-pesan', 'Teks titi mangsa tersimpan. Gunakan tombol ' +
+      'Terapkan untuk menulisnya ke berkas.', true);
+  });
+});
+function terapkanTiti_(semester, rombel, btn) {
+  if (btn && !tombolMulai_(btn, 'Menerapkan…')) return;
+  apiPost({ aksi: 'adminTitiMangsa', semester: semester,
+    rombelSaja: rombel || undefined }).then(function (j) {
+    if (btn) tombolSelesai_(btn);
+    if (!j.ok) {
+      if (!j.sesiBerakhir) pesan('set-titi-pesan', j.error, false);
+      return;
+    }
+    var gabung = S.titiHasil[semester] || {};
+    (j.data.hasil || []).forEach(function (h) { gabung[h.rombel] = h; });
+    S.titiHasil[semester] = gabung;
+    gambarTitiHasil_(semester);
+    pesan('set-titi-pesan', 'Terapkan ' + semester + ' selesai: ' +
+      j.data.ringkasan.berhasil + ' berhasil, ' + j.data.ringkasan.gagal +
+      ' gagal, ' + j.data.ringkasan.dilewati + ' dilewati.',
+      j.data.ringkasan.gagal === 0);
+  });
+}
+$('btn-titi-terapkan-gasal').addEventListener('click', function () {
+  terapkanTiti_('Gasal', null, $('btn-titi-terapkan-gasal'));
+});
+$('btn-titi-terapkan-genap').addEventListener('click', function () {
+  terapkanTiti_('Genap', null, $('btn-titi-terapkan-genap'));
+});
+function gambarTitiHasil_(semester) {
+  var peta = S.titiHasil[semester];
+  if (!peta) { $('titi-hasil').innerHTML = ''; return; }
+  var label = { berhasil: 'Berhasil', gagal: 'Gagal', dilewati: 'Dilewati' };
+  var html = '<div class="label-seksi">Hasil terapkan ' + esc(semester) + '</div>';
+  Object.keys(peta).sort().forEach(function (rombel) {
+    var h = peta[rombel];
+    html += '<div class="titi-baris"><span class="st ' + h.status + '">' +
+      (label[h.status] || h.status) + '</span><span class="isi">' +
+      '<span class="nm">' + esc(h.rombel) + '</span> ' +
+      '<span class="ps">' + esc(h.berkas || '') +
+      (h.ref ? ' · ' + esc(h.ref) : '') + '<br>' + esc(h.pesan) +
+      '</span></span>' +
+      (h.status !== 'berhasil'
+        ? '<button type="button" class="tombol rangka kecil" data-ulang="' +
+          esc(semester) + '|' + esc(h.rombel) + '">Coba lagi</button>'
+        : '') + '</div>';
+  });
+  $('titi-hasil').innerHTML = html;
+  $('titi-hasil').querySelectorAll('[data-ulang]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var bagian = b.getAttribute('data-ulang').split('|');
+      terapkanTiti_(bagian[0], bagian[1], b);
+    });
+  });
+}
+function lencanaAkun_(a, guru) {
+  var h = '';
+  if (guru && !a.punyaAkun) h += '<span class="lencana-status">Belum ada akun</span>';
+  if (a.nonaktif) h += '<span class="lencana-status nonaktif">Nonaktif</span>';
+  if (a.admin) h += '<span class="lencana-status admin">Admin</span>';
+  if (a.wajibGanti === 'YA') h += '<span class="lencana-status wajib">Wajib ganti sandi</span>';
+  return h;
+}
+function barisAkunHtml_(a, pertama, guru) {
+  var h = '<div class="akun-baris' + (pertama ? ' pertama' : '') +
+    '" data-kode="' + esc(a.kode) + '">' +
+    '<div class="akun-kepala"><span class="akun-nama">' + esc(a.nama) +
+    ' <span class="akun-peran">(kode ' + esc(a.kode) + ')</span><br>' +
+    '<span class="akun-peran">' + esc(a.peran) + '</span></span>' +
+    lencanaAkun_(a, guru) + '</div>';
+  if (guru && !a.punyaAkun) return h + '</div>';
+  h += '<div class="akun-aksi">' +
+    '<button type="button" class="tombol rangka kecil" data-aksi="admin" data-beri="' +
+    (a.admin ? '0' : '1') + '">' + (a.admin ? 'Cabut Admin' : 'Jadikan Admin') +
+    '</button>' +
+    '<button type="button" class="tombol rangka kecil" data-aksi="aktif" data-beri="' +
+    (a.nonaktif ? '1' : '0') + '">' + (a.nonaktif ? 'Aktifkan' : 'Nonaktifkan') +
+    '</button></div>';
+  if (guru) {
+    h += '<div class="akun-wali"><select class="wali-pilih masukan">' +
+      '<option value="">— bukan wali kelas —</option>' +
+      (S.akunRombelSemua || []).map(function (r) {
+        return '<option value="' + esc(r) + '"' +
+          (a.waliRombel === r ? ' selected' : '') + '>' + esc(r) + '</option>';
+      }).join('') + '</select>' +
+      '<button type="button" class="tombol rangka kecil" data-aksi="wali">Tetapkan Wali</button></div>';
+  }
+  h += '<div class="akun-reset">' +
+    '<input type="password" class="masukan sandi-sementara" placeholder="Kata sandi sementara (min. 8)">' +
+    '<button type="button" class="tombol rangka kecil" data-aksi="reset">Setel Ulang Sandi</button></div>';
+  return h + '</div>';
+}
+function muatAkunDaftar_() {
+  return apiGet('adminAkun').then(function (j) {
+    if (!j.ok) {
+      if (!j.sesiBerakhir) pesan('akun-pesan', j.error, false);
+      $('akun-daftar').innerHTML = '';
+      return false;
+    }
+    S.akunRombelSemua = j.data.rombelSemua || [];
+    $('akun-daftar').innerHTML = (j.data.guru || []).map(function (a, i) {
+      return barisAkunHtml_(a, i === 0, true);
+    }).join('') || '<p class="ket-kecil">Tidak ada data guru.</p>';
+    var lain = (j.data.akunLain || []).map(function (a, i) {
+      return barisAkunHtml_(a, i === 0, false);
+    }).join('');
+    $('akun-lain-daftar').innerHTML = lain
+      ? '<div class="label-seksi">Akun lain (di luar daftar guru)</div>' + lain
+      : '';
+    pasangAksiAkun_($('akun-daftar'));
+    pasangAksiAkun_($('akun-lain-daftar'));
+    return true;
+  });
+}
+function pasangAksiAkun_(wadah) {
+  if (!wadah) return;
+  wadah.querySelectorAll('[data-aksi]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var baris = b.closest('.akun-baris');
+      var kode = baris.getAttribute('data-kode');
+      var aksi = b.getAttribute('data-aksi');
+      if (aksi === 'admin') {
+        var beri = b.getAttribute('data-beri') === '1';
+        if (!window.confirm((beri ? 'Berikan peran ADMIN kepada kode '
+          : 'Cabut peran ADMIN dari kode ') + kode +
+          '? Perubahan berlaku pada masuk berikutnya.')) return;
+        aksiAkun_('adminPeran', { kodeTarget: kode, beri: beri }, b);
+      } else if (aksi === 'aktif') {
+        var aktif = b.getAttribute('data-beri') === '1';
+        if (!window.confirm((aktif ? 'Aktifkan kembali akun kode '
+          : 'Nonaktifkan akun kode ') + kode + '?' +
+          (aktif ? '' : ' Beliau tidak dapat masuk aplikasi ini sampai diaktifkan lagi.'))) return;
+        aksiAkun_('adminAktif', { kodeTarget: kode, aktif: aktif }, b);
+      } else if (aksi === 'wali') {
+        aksiAkun_('adminWali', { kodeTarget: kode,
+          rombelBaru: baris.querySelector('.wali-pilih').value }, b);
+      } else if (aksi === 'reset') {
+        var sandi = baris.querySelector('.sandi-sementara').value;
+        if (!sandi || sandi.length < 8) {
+          pesan('akun-pesan', 'Kata sandi sementara minimal 8 karakter.', false);
+          return;
+        }
+        if (!window.confirm('Setel ulang kata sandi kode ' + kode +
+          '? Sampaikan kata sandi sementara secara pribadi; beliau wajib menggantinya sesudah masuk.')) return;
+        aksiAkun_('adminResetSandi', { kodeTarget: kode, sandiSementara: sandi }, b);
+      }
+    });
+  });
+}
+function aksiAkun_(aksi, params, btn) {
+  if (!tombolMulai_(btn, 'Memproses…')) return;
+  var badan = { aksi: aksi };
+  Object.keys(params).forEach(function (k) { badan[k] = params[k]; });
+  apiPost(badan).then(function (j) {
+    tombolSelesai_(btn);
+    if (!j.ok) {
+      if (!j.sesiBerakhir) pesan('akun-pesan', j.error, false);
+      return;
+    }
+    pesan('akun-pesan', j.data.pesan || 'Berhasil.', true);
+    if (j.data.perluMasukLagi) {
+      paksaKeluar();
+      tampilLogin('Peran akun Anda berubah. Silakan masuk lagi.');
+      return;
+    }
+    muatAkunDaftar_();
+  });
+}
+
+// ---------- apiCap senyap (#12) ----------
+// Meniru pemicu klasik: saat laman menu/mapel/wali tampil, cap
+// konteks dibandingkan SENYAP (tanpa overlay/indikator) dengan cap
+// terakhir yang diketahui. Beda cap -> konteks ditandai basi:
+// bila laman itu tidak sedang diedit kotor, muat ulang lembut;
+// bila kotor, hanya penanda yang berubah (penjaga kotor dihormati,
+// tidak ada muat paksa di tengah edit).
+var capTimer_ = null;
+function jadwalCapSenyap_() {
+  if (capTimer_) clearTimeout(capTimer_);
+  capTimer_ = setTimeout(capSenyap_, 1200);
+}
+function deskriptorCap_() {
+  var d = [];
+  if (S.laman === 'v-menu' || S.laman === 'v-mapel' || S.laman === 'v-wali') {
+    if (S.capDaftar) d.push({ kunci: 'daftar|' + S.semester, jenis: 'mapel',
+      semester: S.semester, capSimpan: S.capDaftar, jenisCap: 'daftar' });
+  }
+  if ((S.laman === 'v-rombel' || S.laman === 'v-wali') && S.wali) {
+    d.push({ kunci: 'wali|' + S.wali.semester + '|' + S.wali.rombel,
+      jenis: 'wali', semester: S.wali.semester, rombel: S.wali.rombel,
+      capSimpan: S.wali.cap, jenisCap: 'wali' });
+  }
+  if (S.laman === 'v-leger' && S.legerCap[S.semester]) {
+    d.push({ kunci: 'leger|' + S.semester, jenis: 'leger',
+      semester: S.semester, capSimpan: S.legerCap[S.semester],
+      jenisCap: 'leger' });
+  }
+  return d.filter(function (x) { return x.capSimpan; });
+}
+function capSenyap_() {
+  if (!S.token || S.laman === 'v-login') return;
+  var d = deskriptorCap_();
+  if (!d.length) return;
+  // Panggilan senyap murni: fetch langsung agar bilah progres dan
+  // indikator tidak ikut menyala (setara panggilSenyap klasik).
+  var bersih = d.map(function (x) {
+    return { kunci: x.kunci, jenis: x.jenis, semester: x.semester,
+             rombel: x.rombel, mapel: x.mapel };
+  });
+  fetch(EXEC_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ aksi: 'muatCap', token: S.token, konteks: bersih })
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    if (!j || !j.ok || !j.data || !j.data.cap) return;
+    d.forEach(function (x) {
+      var kini = j.data.cap[x.kunci];
+      if (kini === null || kini === undefined || kini === x.capSimpan) return;
+      // Cap berubah di server.
+      if (x.jenisCap === 'daftar') {
+        S.capDaftar = kini;
+        var kotorDiDaftar = konteksDiLaman_(S.laman).length > 0;
+        if (!kotorDiDaftar && (S.laman === 'v-menu' || S.laman === 'v-mapel' ||
+            S.laman === 'v-wali')) {
+          muatKonteks(S.semester).then(function () {
+            if (S.laman === 'v-mapel') renderMapel();
+            if (S.laman === 'v-wali') renderWaliDaftar();
+          });
+        }
+      } else if (x.jenisCap === 'wali') {
+        if (konteksDiLaman_(S.laman).length > 0) {
+          pesanInfo('rombel-pesan', 'Data rombel ini berubah di server. ' +
+            'Selesaikan edit Anda, lalu muat ulang dari daftar wali.');
+        } else if (S.laman === 'v-rombel') {
+          muatWali().then(function (ok) { if (ok) renderRombel(); });
+        }
+      } else if (x.jenisCap === 'leger') {
+        legerBatalkan_(x.semester);
+        if (S.laman === 'v-leger') muatLeger();
+      }
+    });
+  }).catch(function () { /* senyap: kegagalan jaringan diabaikan */ });
+}
+setInterval(function () {
+  if (S.token && S.laman !== 'v-login') capSenyap_();
+}, 90000);
 
 // ---------- boot ----------
 (function boot() {
@@ -2704,7 +3808,9 @@ segarkanJam();
   });
   var token = '';
   try {
-    token = sessionStorage.getItem(K_TOKEN) || '';
+    token = localStorage.getItem(K_TOKEN) || '';
+    if (token) S.ingat = true;
+    if (!token) token = sessionStorage.getItem(K_TOKEN) || '';
     var sesiMentah = sessionStorage.getItem(K_SESI);
     if (sesiMentah) S.sesi = JSON.parse(sesiMentah);
   } catch (e) {}
