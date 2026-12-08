@@ -2303,6 +2303,14 @@ function bukaCatatan(jenis) {
   S.catatanJenis = jenis;
   pergi('v-catatan', function () { renderCatatan(); tampil('v-catatan'); });
 }
+// v0.7.6: daftar pilih menampilkan LABEL singkat template; yang
+// diterapkan ke catatan tetap teks lengkapnya. Label kosong ->
+// cadangan potongan teks 48 karakter + '…'.
+function labelTemplate_(t) {
+  if (t && t.label) return t.label;
+  var teks = (t && t.teks) || '';
+  return teks.length > 48 ? teks.substring(0, 48) + '…' : teks;
+}
 function renderCatatan() {
   var w = S.wali, jenis = S.catatanJenis;
   var akademik = jenis === 'AKADEMIK';
@@ -2311,8 +2319,9 @@ function renderCatatan() {
   pesan('catatan-pesan', '', false);
   var template = (akademik ? w.templateAkademik : w.templateKarakter) || [];
   var opsi = '<option value="">— Pilih template —</option>' +
-    template.map(function (t) {
-      return '<option value="' + esc(t) + '">' + esc(t) + '</option>';
+    template.map(function (t, i) {
+      return '<option value="' + i + '">' +
+        esc(labelTemplate_(t)) + '</option>';
     }).join('');
   $('catatan-daftar').innerHTML = w.murid.map(function (m) {
     var isi = akademik ? m.akademik : m.catatanKarakter;
@@ -2331,7 +2340,7 @@ function renderCatatan() {
       if (!sel.value) return;
       var ta = document.querySelector(
         '#catatan-daftar textarea.isi[data-nis="' + sel.dataset.nis + '"]');
-      if (ta) { ta.value = sel.value; tulisDraf('catatan'); }
+      if (ta) { ta.value = template[Number(sel.value)].teks; tulisDraf('catatan'); }
       sel.value = '';
     });
   });
