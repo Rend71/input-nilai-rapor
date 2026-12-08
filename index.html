@@ -1,0 +1,2494 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Input Nilai Rapor — Cepat — SMK Kristen 2 Klaten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<style>
+/* INPUT NILAI RAPOR — CEPAT (klien Space, Fase 2b)
+   Token & komponen mengikuti aplikasi GAS yang guru kenal
+   (Academic Institutional System, token MD3 dari layar Stitch
+   kanonis — sama dengan Css.html produksi). Satu berkas statis:
+   tanpa data tertanam; semua data lewat API GAS v0.6.0. */
+:root{
+  --primary:#001428; --primary2:#0f2942; --on-primary:#ffffff;
+  --primary-fixed:#d1e4ff; --on-primary-fixed-var:#314863;
+  --teal:#006a61; --teal-fixed:#89f5e7; --teal-cont:#86f2e4;
+  --on-teal-cont:#006f66;
+  --bg:#f8f9ff; --card:#ffffff; --low:#eff4ff; --cont:#e5eeff;
+  --high:#dce9ff; --tint:#49607c;
+  --teks:#0b1c30; --redup:#43474d; --garis:#c3c6ce;
+  --error:#ba1a1a; --error-cont:#ffdad6; --on-error-cont:#93000a;
+  --hijau:#16a34a;
+  --bayangan:0 2px 8px rgba(15,41,66,.05);
+  --bayangan-kecil:0 1px 3px rgba(15,41,66,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{overflow-x:hidden}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  background:var(--bg);color:var(--teks);font-size:14px;
+  line-height:20px;padding-bottom:84px;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:16px;color:var(--teks)}
+h1,h2,h3,p{margin:0}
+.sembunyi{display:none!important}
+.msr{font-family:'Material Symbols Outlined';font-weight:normal;
+  font-style:normal;line-height:1;letter-spacing:normal;
+  text-transform:none;display:inline-block;white-space:nowrap;
+  word-wrap:normal;direction:ltr;-webkit-font-smoothing:antialiased;
+  overflow:hidden;flex:none;width:1em;height:1em;
+  font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24}
+.msr.isi{font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 24}
+.k16{font-size:16px}.k20{font-size:20px}.k22{font-size:22px}
+.k24{font-size:24px}.k28{font-size:28px}
+.t-headline-md{font-size:18px;line-height:26px;font-weight:600;
+  letter-spacing:-.01em;color:var(--primary)}
+.t-headline-sm{font-size:16px;line-height:24px;font-weight:600;
+  color:var(--primary)}
+.t-title-lg{font-size:16px;line-height:24px;font-weight:600}
+.t-body-sm{font-size:13px;line-height:18px;color:var(--redup)}
+.laman{max-width:672px;margin:0 auto;padding:16px 16px 40px}
+.laman.sempit{max-width:448px}
+.laman.ada-simpan{padding-bottom:170px}
+.blok{margin-bottom:16px}
+.label-seksi{font-size:13px;line-height:18px;font-weight:600;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--redup);
+  margin-bottom:8px}
+.ket-kecil{font-size:12px;line-height:16px;color:var(--redup)}
+
+/* ---------- login ---------- */
+.login{min-height:100dvh;display:flex;align-items:center;
+  justify-content:center;padding:16px}
+.login-kartu{background:var(--card);border:1px solid var(--garis);
+  border-radius:16px;box-shadow:var(--bayangan);padding:24px 20px;
+  width:100%;max-width:400px}
+.login-kartu .logo{width:56px;height:56px;border-radius:12px;
+  background:var(--primary-fixed);color:var(--primary2);
+  display:flex;align-items:center;justify-content:center;
+  margin-bottom:12px}
+.login-kartu h1{font-size:22px;line-height:30px;font-weight:700;
+  color:var(--primary)}
+.login-kartu .sub1{font-size:14px;font-weight:600;margin-top:2px}
+.login-kartu .sub2{font-size:13px;color:var(--redup);margin-bottom:16px}
+.sandi{position:relative}
+.sandi .masukan{padding-right:52px}
+.sandi button{position:absolute;right:4px;top:0;height:44px;width:44px;
+  background:transparent;border:none;color:var(--redup);
+  display:flex;align-items:center;justify-content:center}
+.api-status{margin-top:14px;text-align:center;font-size:12px;
+  line-height:16px;color:var(--redup)}
+
+/* ---------- kepala & navigasi ---------- */
+.kepala{background:var(--card);color:var(--teks);
+  box-shadow:0 1px 3px rgba(15,41,66,.10);
+  position:sticky;top:0;z-index:30}
+#bilah-muat{position:absolute;left:0;right:0;bottom:0;height:3px;
+  overflow:hidden;pointer-events:none}
+#bilah-muat-isi{height:100%;width:0;opacity:0;background:var(--teal)}
+.kepala-dalam{display:flex;justify-content:space-between;
+  align-items:center;gap:8px;padding:8px 16px;max-width:672px;
+  margin:0 auto}
+.kepala-kiri{display:flex;align-items:center;gap:8px;min-width:0}
+.kepala-ubin{width:36px;height:36px;border-radius:8px;
+  background:var(--primary-fixed);color:var(--primary2);
+  display:flex;align-items:center;justify-content:center;flex:none}
+.kepala-teks{min-width:0}
+.kepala .folder{display:block;font-size:12px;line-height:16px;
+  font-weight:500;letter-spacing:.02em;color:var(--redup);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kepala .nama-folder{display:block;font-size:16px;line-height:24px;
+  font-weight:700;letter-spacing:-.01em;color:var(--primary);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kepala-kanan{display:flex;flex-direction:column;align-items:flex-end;
+  gap:2px;flex:none}
+.kepala .jam{font-size:12px;line-height:16px;font-weight:500;
+  letter-spacing:.02em;color:var(--redup);white-space:nowrap}
+.btn-keluar{display:inline-flex;align-items:center;gap:4px;
+  background:var(--low);border:none;border-radius:8px;
+  padding:6px 10px;font-size:13px;line-height:18px;font-weight:600;
+  color:var(--primary);min-height:36px}
+.navbawah{position:fixed;left:0;right:0;bottom:0;z-index:40;
+  background:var(--card);box-shadow:0 -2px 10px rgba(15,41,66,.10);
+  display:flex;justify-content:space-around;align-items:center;
+  padding:6px 8px}
+.navbawah button{display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:2px;min-width:88px;min-height:48px;
+  padding:4px 12px;background:transparent;border:none;
+  border-radius:12px;font-size:12px;line-height:16px;font-weight:500;
+  letter-spacing:.02em;color:var(--redup)}
+.navbawah button.aktif{background:var(--primary2);color:#fff}
+
+/* ---------- tombol & kartu & masukan ---------- */
+.tombol{display:inline-flex;align-items:center;justify-content:center;
+  gap:6px;border:none;border-radius:8px;min-height:48px;
+  padding:10px 20px;font-size:14px;line-height:20px;font-weight:600;
+  background:var(--primary2);color:#fff;text-decoration:none}
+.tombol.teal{background:var(--teal)}
+.tombol.rangka{background:#fff;color:var(--primary2);
+  border:1px solid var(--garis)}
+.tombol.kecil{min-height:40px;padding:6px 12px;font-size:13px;
+  line-height:18px;font-weight:600}
+.tombol:disabled{opacity:.55;cursor:wait}
+.tombol-blok{width:100%}
+.kembali{display:inline-flex;align-items:center;gap:6px;
+  min-height:44px;padding:8px 16px;background:#fff;
+  border:1px solid var(--garis);border-radius:8px;
+  box-shadow:var(--bayangan-kecil);color:var(--primary2);
+  font-size:14px;line-height:20px;font-weight:500}
+.kartu{background:var(--card);border:1px solid var(--garis);
+  border-radius:12px;box-shadow:var(--bayangan);
+  padding:16px;margin:0 0 12px}
+.kartu-tabel{background:var(--card);border:1px solid var(--garis);
+  border-radius:12px;box-shadow:var(--bayangan);
+  padding:0;margin:0 0 12px;overflow:hidden}
+label.lbl{display:block;font-size:14px;line-height:20px;
+  font-weight:500;color:var(--teks);margin-bottom:4px}
+.masukan{width:100%;height:48px;padding:0 14px;
+  border:1px solid var(--garis);border-radius:8px;background:#fff;
+  font-size:16px;margin:0 0 12px}
+textarea.masukan{height:auto;min-height:48px;padding:10px 14px}
+.masukan:focus,input.nilai:focus,textarea.catatan:focus,
+select.ket-absen:focus{outline:none;border-color:var(--primary2);
+  box-shadow:0 0 0 2px rgba(15,41,66,.20)}
+textarea.catatan{width:100%;min-height:72px;padding:12px;
+  border:1px solid var(--garis);border-radius:8px;
+  font-size:16px;line-height:22px;resize:vertical}
+.pesan{margin:0 0 12px;padding:10px 12px;border-radius:8px;
+  font-size:14px;line-height:20px;display:none}
+.pesan.galat{display:block;background:var(--error-cont);
+  color:var(--on-error-cont)}
+.pesan.sukses{display:block;background:rgba(137,245,231,.5);
+  color:var(--on-teal-cont)}
+.pesan.info{display:block;background:var(--low);color:var(--primary2)}
+
+/* ---------- segmen semester & chip ---------- */
+.segmen{display:grid;grid-template-columns:1fr 1fr;gap:4px;
+  background:var(--low);padding:4px;border-radius:12px;
+  border:1px solid rgba(195,198,206,.5)}
+.segmen button{min-height:44px;border:none;border-radius:8px;
+  background:transparent;color:var(--redup);
+  font-size:14px;line-height:20px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.02em}
+.segmen button.aktif{background:var(--primary2);color:#fff;
+  box-shadow:var(--bayangan-kecil)}
+.kartu-semester{display:flex;align-items:center;
+  justify-content:space-between;gap:12px}
+.kartu-semester .segmen{display:inline-flex;grid-template-columns:none;
+  border-radius:8px;padding:4px}
+.kartu-semester .segmen button{min-height:36px;padding:6px 16px;
+  font-size:13px;line-height:18px}
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+.tag{display:inline-flex;align-items:center;padding:6px 12px;
+  text-transform:uppercase;border-radius:12px;font-size:13px;
+  line-height:18px;font-weight:600;letter-spacing:.01em;
+  background:#fff;color:var(--primary2);border:1px solid var(--garis)}
+.tag.gasal{background:var(--primary2);color:#fff;
+  border-color:var(--primary2)}
+
+/* ---------- sambutan, peran, daftar ---------- */
+.sapa{font-size:14px;line-height:20px;color:var(--redup)}
+.sapa b{font-weight:600;color:var(--teks)}
+.peran{font-size:13px;line-height:18px;color:var(--redup);
+  margin-top:2px}
+.kepala-laman{display:flex;align-items:center;
+  justify-content:space-between;gap:8px;margin-bottom:12px}
+.kepala-laman .meta{font-size:13px;line-height:18px;
+  color:var(--redup);white-space:nowrap}
+.peran-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.kartu-peran{display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:8px;min-height:96px;padding:12px;
+  background:#fff;border:1px solid rgba(195,198,206,.5);
+  border-radius:12px;box-shadow:var(--bayangan);text-align:center}
+.kartu-peran:disabled{opacity:.45;cursor:not-allowed}
+.ubin-ikon{width:44px;height:44px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;flex:none}
+.ubin-ikon.biru{background:rgba(209,228,255,.6);color:var(--primary2)}
+.ubin-ikon.teal{background:rgba(137,245,231,.7);color:var(--teal)}
+.ubin-ikon.kecil{width:40px;height:40px;background:var(--low);
+  color:var(--tint)}
+.kartu-peran .nama{font-size:14px;line-height:20px;font-weight:700;
+  color:var(--primary);text-transform:uppercase}
+.kartu-info{display:flex;gap:12px;align-items:flex-start}
+.kartu-info .judul{font-size:14px;line-height:20px;font-weight:600;
+  color:var(--teks)}
+.kartu-info .isi{font-size:13px;line-height:18px;color:var(--redup);
+  margin-top:2px}
+.grup{font-size:13px;line-height:18px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--redup);
+  margin:18px 0 8px}
+.item{display:flex;justify-content:space-between;align-items:center;
+  gap:12px;width:100%;text-align:left;background:#fff;
+  border:1px solid rgba(195,198,206,.6);border-radius:12px;
+  box-shadow:var(--bayangan);padding:12px 16px;min-height:56px;
+  margin:0 0 10px;font-size:14px}
+.item .isi{min-width:0}
+.item b{font-size:14px;line-height:20px;font-weight:600;
+  color:var(--teks)}
+.item small{display:block;font-size:13px;line-height:18px;
+  color:var(--redup)}
+.item .panah{color:var(--redup)}
+.kepala-seksi{display:flex;align-items:center;
+  justify-content:space-between;padding:0 2px;margin-bottom:8px}
+.hitung{font-size:13px;line-height:18px;color:var(--redup)}
+.baris-muat{display:flex;align-items:center;
+  justify-content:space-between;gap:8px;margin-bottom:8px}
+
+/* ---------- hub kelas ---------- */
+.kktp-baris{display:flex;align-items:center;gap:12px;
+  justify-content:space-between}
+.kktp-baris .kiri{display:flex;align-items:center;gap:8px}
+.kktp-label{font-size:14px;line-height:20px;font-weight:600;
+  color:var(--primary);white-space:nowrap}
+#in-kktp{width:88px;height:48px;text-align:center;font-size:16px;
+  font-weight:600;font-variant-numeric:tabular-nums;
+  border:1px solid var(--garis);border-radius:8px;background:#fff}
+.baris-aksi-besar{display:flex;align-items:center;width:100%;
+  justify-content:space-between;gap:12px;background:#fff;
+  border:1px solid rgba(195,198,206,.6);border-radius:12px;
+  box-shadow:var(--bayangan);padding:16px;margin:0 0 12px;
+  min-height:64px;text-align:left}
+.baris-aksi-besar .kiri{display:flex;align-items:center;gap:12px}
+.baris-aksi-besar .teks{font-size:16px;line-height:24px;
+  font-weight:600;color:var(--primary);text-transform:uppercase}
+.baris-aksi-besar .panah{color:var(--redup)}
+
+/* ---------- baris nilai ---------- */
+.daftar-nilai{display:flex;flex-direction:column;gap:8px}
+.baris-nilai{display:flex;align-items:center;
+  justify-content:space-between;gap:8px;background:#fff;
+  border:1px solid rgba(195,198,206,.6);border-radius:12px;
+  box-shadow:0 1px 2px rgba(15,41,66,.04);padding:12px 16px}
+.baris-nilai .kiri{display:flex;align-items:center;gap:8px;
+  min-width:0;flex:1}
+.lencana-no{width:28px;height:28px;border-radius:50%;
+  background:var(--low);color:var(--redup);flex:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;line-height:18px;font-weight:600;
+  font-variant-numeric:tabular-nums}
+.nama-tampil{display:block;flex:1 1 auto;min-width:0;max-width:100%;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:14px;line-height:20px;font-weight:600;color:var(--teks)}
+.desk-tampil{display:block;font-size:12px;line-height:16px;
+  color:var(--redup);white-space:normal}
+input.nilai{width:84px;height:48px;flex:none;text-align:center;
+  font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;
+  border:1px solid var(--garis);border-radius:8px;background:#fff}
+input.nilai.salah{border-color:var(--error);color:var(--error)}
+.baris-nilai.bawah{background:rgba(255,218,214,.35);
+  border-color:rgba(186,26,26,.4)}
+.baris-nilai.bawah .lencana-no{background:var(--error-cont);
+  color:var(--on-error-cont)}
+.baris-nilai.bawah .nama-tampil{color:var(--on-error-cont)}
+.baris-nilai.bawah input.nilai{border-color:var(--error);
+  color:var(--error)}
+
+/* ---------- bilah simpan & status ---------- */
+.bilah-simpan{position:fixed;left:0;right:0;bottom:64px;z-index:35;
+  background:#fff;border-top:1px solid rgba(195,198,206,.6);
+  box-shadow:0 -2px 8px rgba(15,41,66,.06);padding:8px 16px}
+.bilah-simpan .dalam{max-width:672px;margin:0 auto}
+.bilah-simpan.sempit .dalam{max-width:448px}
+.bilah-simpan .tombol{width:100%;text-transform:uppercase;
+  letter-spacing:.02em}
+.status-simpan{display:block;font-size:12px;line-height:16px;
+  color:var(--redup);margin-bottom:6px;min-height:16px}
+.status-simpan.sejajar{display:inline-block;margin:0}
+.kartu .status-simpan{margin-top:10px}
+.status-simpan.kotor{color:var(--error);font-weight:600}
+
+/* ---------- dialog & spanduk draf ---------- */
+#spanduk-draf{position:fixed;top:0;left:0;right:0;z-index:60;
+  background:var(--primary2);color:#fff;padding:10px 16px;
+  display:flex;gap:12px;align-items:center;
+  justify-content:space-between;font-size:13px;line-height:18px;
+  box-shadow:0 2px 8px rgba(15,41,66,.25)}
+#spanduk-draf .draf-aksi{display:flex;gap:8px;flex:none}
+.lapisan{position:fixed;inset:0;z-index:70;
+  background:rgba(11,28,48,.45);display:flex;align-items:center;
+  justify-content:center;padding:16px}
+.dialog-kartu{background:#fff;border-radius:12px;padding:20px;
+  max-width:420px;width:100%;box-shadow:var(--bayangan)}
+.dialog-aksi{display:flex;flex-direction:column;gap:8px;
+  margin-top:16px}
+.kartu-tersimpan{max-width:340px;text-align:center}
+.ikon-tersimpan{display:flex;justify-content:center;
+  margin-bottom:10px;color:var(--teal)}
+.ikon-tersimpan .msr{font-size:44px;width:44px;height:44px}
+
+/* ---------- deskripsi capaian ---------- */
+.pratinjau-kepala{display:flex;align-items:center;
+  justify-content:space-between;margin-bottom:4px}
+.pratinjau-rentang{font-size:16px;line-height:24px;font-weight:700;
+  color:var(--primary);font-variant-numeric:tabular-nums}
+.chip-kecil{font-size:12px;line-height:16px;font-weight:500;
+  color:var(--redup);background:var(--low);padding:4px 8px;
+  border-radius:8px}
+.pratinjau-teks{font-size:14px;line-height:20px;color:var(--redup)}
+.kartu-rentang .kepala-rentang{display:flex;align-items:center;
+  justify-content:space-between;margin-bottom:12px}
+.kartu-rentang h3{font-size:16px;line-height:24px;font-weight:600;
+  color:var(--primary)}
+.btn-silang{width:40px;height:40px;flex:none;display:flex;
+  align-items:center;justify-content:center;background:#fff;
+  border:1px solid var(--garis);border-radius:8px;
+  color:var(--redup);font-size:18px;line-height:1}
+.rentang-baris{display:flex;align-items:center;gap:8px}
+.rentang-baris input{flex:1;width:100%;height:48px;text-align:center;
+  font-size:16px;font-variant-numeric:tabular-nums;
+  border:1px solid var(--garis);border-radius:8px;background:#fff;
+  margin:0;min-width:0}
+.rentang-baris input:focus{outline:none;border-color:var(--primary2);
+  box-shadow:0 0 0 2px rgba(15,41,66,.20)}
+.rentang-garis{font-size:16px;font-weight:600;color:var(--redup);
+  flex:none}
+
+/* ---------- wali: kartu seksi, statistik ---------- */
+.kartu-seksi h2{font-size:14px;line-height:20px;font-weight:600;
+  color:var(--primary);text-transform:uppercase;margin:0 0 8px}
+.btn-mode{display:flex;align-items:center;justify-content:center;
+  text-transform:uppercase;letter-spacing:.01em;text-align:center;
+  min-height:48px;width:100%;padding:8px;border-radius:8px;
+  font-size:14px;line-height:20px;font-weight:600;
+  background:var(--primary2);border:none;color:#fff}
+.kemajuan{margin-bottom:16px}
+.kemajuan:last-child{margin-bottom:0}
+.kemajuan .kemajuan-kepala{display:flex;align-items:center;
+  justify-content:space-between;gap:8px;margin-bottom:6px}
+.kemajuan .nama{font-size:14px;line-height:20px;font-weight:500}
+.kemajuan .persen{font-size:14px;line-height:20px;font-weight:600;
+  color:var(--teal);font-variant-numeric:tabular-nums}
+.batang{height:10px;border-radius:999px;background:var(--cont);
+  overflow:hidden}
+.batang i{display:block;height:100%;background:var(--teal);
+  border-radius:999px}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat .kotak{background:var(--low);
+  border:1px solid rgba(195,198,206,.3);border-radius:8px;
+  padding:8px;text-align:center}
+.stat .kotak span{display:block;font-size:13px;line-height:18px;
+  font-weight:600;color:var(--redup)}
+.stat .kotak b{display:block;font-size:18px;line-height:26px;
+  font-weight:600;color:var(--primary);margin-top:2px;
+  font-variant-numeric:tabular-nums}
+.rata-rata{background:rgba(137,245,231,.5);
+  border:1px solid var(--teal-cont);border-radius:8px;
+  padding:8px 12px;font-size:14px;line-height:20px;font-weight:600;
+  color:var(--primary);margin-bottom:12px}
+.peringkat-baris{display:flex;align-items:center;
+  justify-content:space-between;gap:8px;padding:10px;
+  border-radius:8px}
+.peringkat-baris + .peringkat-baris{border-top:1px solid var(--cont)}
+.peringkat-baris.t1{background:rgba(133,248,196,.4)}
+.peringkat-baris.t2{background:rgba(137,245,231,.4)}
+.peringkat-baris.t3{background:rgba(209,228,255,.4)}
+.peringkat-baris .kiri{display:flex;align-items:center;gap:12px;
+  min-width:0}
+.lencana-peringkat{width:24px;height:24px;border-radius:50%;
+  background:var(--cont);color:var(--redup);flex:none;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;line-height:18px;font-weight:600;
+  font-variant-numeric:tabular-nums}
+.peringkat-baris.t1 .lencana-peringkat{background:var(--primary2);
+  color:#fff}
+.peringkat-baris.t2 .lencana-peringkat{background:var(--teal);
+  color:#fff}
+.peringkat-baris.t3 .lencana-peringkat{
+  background:var(--on-primary-fixed-var);color:#fff}
+.peringkat-baris .skor{font-variant-numeric:tabular-nums;flex:none;
+  padding-left:8px;font-weight:600}
+
+/* ---------- catatan per murid ---------- */
+.kartu-murid .nama{display:block;margin-bottom:8px}
+.kartu-murid select.masukan{margin-bottom:8px}
+.kartu-murid textarea.catatan{margin:0}
+.kartu-murid .rekap-kecil{font-size:12px;line-height:16px;
+  color:var(--redup);margin-bottom:8px}
+
+/* ---------- ketidakhadiran ---------- */
+.bar-tambah{display:flex;align-items:center;
+  justify-content:space-between;padding:8px 12px;
+  border-bottom:1px solid var(--high);gap:8px;flex-wrap:wrap}
+.bar-tambah .total{font-size:12px;line-height:16px;font-weight:500;
+  color:var(--redup);font-variant-numeric:tabular-nums}
+.baris-absen{display:flex;gap:8px;align-items:flex-start;
+  padding:12px;border-top:1px solid var(--high)}
+.baris-absen .tumbuh{flex:1;min-width:0}
+.baris-absen .nama-absen{font-size:14px;line-height:20px;
+  font-weight:600;color:var(--teks)}
+.baris-absen .kontrol{display:flex;gap:8px;margin-top:8px}
+.baris-absen .kontrol input[type="date"]{flex:1;min-width:0;
+  height:44px;border:1px solid var(--garis);border-radius:8px;
+  padding:0 8px;font-size:15px;background:#fff}
+.baris-absen .kontrol select{width:92px;flex:none;height:44px;
+  border:1px solid var(--garis);border-radius:8px;padding:0 8px;
+  font-size:15px;background:#fff}
+.lencana-surat{display:inline-flex;align-items:center;gap:4px;
+  font-size:12px;line-height:16px;font-weight:600;color:var(--teal);
+  background:rgba(137,245,231,.5);border-radius:8px;
+  padding:2px 8px;margin-left:8px}
+.absen-rekap{padding:12px;font-size:13px;line-height:20px}
+.absen-rekap table{width:100%;border-collapse:collapse}
+.absen-rekap td,.absen-rekap th{padding:4px 6px;
+  border-top:1px solid var(--cont);text-align:left;
+  font-variant-numeric:tabular-nums}
+.absen-rekap th{background:var(--low);font-size:12px;color:var(--redup)}
+.form-tambah{display:grid;grid-template-columns:1fr;gap:8px;
+  padding:12px;border-top:1px solid var(--high)}
+.form-tambah .baris2{display:grid;grid-template-columns:1fr 92px;
+  gap:8px}
+.form-tambah input[type="date"],.form-tambah select{
+  height:48px;border:1px solid var(--garis);border-radius:8px;
+  padding:0 10px;font-size:16px;background:#fff;width:100%}
+.form-tambah .masukan{margin:0}
+
+/* ---------- tabel & ekstra ---------- */
+table.tabel{width:100%;border-collapse:collapse}
+table.tabel th{background:var(--low);font-size:13px;
+  line-height:18px;font-weight:600;color:var(--redup);
+  text-align:left;padding:10px 12px}
+table.tabel td{padding:10px 12px;border-top:1px solid var(--cont);
+  font-size:14px;vertical-align:middle}
+.gulir-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.tabel-ekstra th,table.tabel-ekstra td{text-align:center}
+table.tabel-ekstra th.nama-kolom,table.tabel-ekstra td.nama-kolom{
+  text-align:left}
+table.tabel-ekstra .lengket-no{position:sticky;left:0;z-index:2}
+table.tabel-ekstra .lengket-nama{position:sticky;left:40px;z-index:2}
+table.tabel-ekstra thead .lengket-no,
+table.tabel-ekstra thead .lengket-nama{background:var(--low)}
+table.tabel-ekstra tbody .lengket-no,
+table.tabel-ekstra tbody .lengket-nama{background:#fff}
+table.tabel-ekstra td.nama-kolom{font-weight:600;min-width:150px}
+table.tabel-ekstra input.en{width:64px;height:44px;text-align:center;
+  font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;
+  border:1px solid var(--garis);border-radius:8px;background:#fff}
+.petunjuk{font-size:12px;line-height:16px;color:var(--redup);
+  margin:-4px 0 12px}
+.ekstra-baris{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.ekstra-baris .kode{width:96px;flex:none}
+.ekstra-baris .masukan{margin:0}
+.ekstra-baris input{height:44px}
+
+/* ---------- leger ---------- */
+.btn-leger{position:relative;display:block;width:100%;
+  text-align:left;background:#fff;
+  border:1px solid rgba(195,198,206,.6);border-radius:12px;
+  box-shadow:var(--bayangan);padding:12px 36px 12px 16px;
+  min-height:56px;margin:0 0 10px}
+.btn-leger b{font-size:14px;line-height:20px;font-weight:600;
+  color:var(--teks)}
+.btn-leger .persen{display:block;font-size:12px;line-height:16px;
+  font-weight:500;color:var(--redup);font-variant-numeric:tabular-nums}
+.btn-leger.mati .persen{color:var(--error)}
+.titik{display:inline-block;width:10px;height:10px;
+  border-radius:50%;flex:none}
+.btn-leger .titik{position:absolute;top:10px;right:12px}
+.titik.merah{background:var(--error)}
+.titik.hijau{background:var(--hijau)}
+.legenda-baris{display:flex;align-items:center;gap:8px;
+  font-size:13px;line-height:18px;margin-bottom:8px}
+.peringatan{background:#fff8e1;border:1px solid #ffe082;
+  color:#6d4c00;border-radius:8px;padding:10px 12px;
+  font-size:13px;line-height:18px;margin:0 0 12px}
+@media (max-width:480px){
+  .peran-grid{gap:10px}
+  .laman{padding:12px 12px 40px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="v-login">
+  <div class="login">
+    <div class="login-kartu">
+      <div class="logo"><span class="msr k28">school</span></div>
+      <h1>Input Nilai Rapor</h1>
+      <div class="sub1">SMK Kristen 2 Klaten</div>
+      <div class="sub2">TA. 2026/2027</div>
+      <div id="login-pesan" class="pesan"></div>
+      <label class="lbl" for="in-kode">Kode Guru</label>
+      <input id="in-kode" class="masukan" type="text"
+        autocomplete="username" autocapitalize="characters">
+      <label class="lbl" for="in-sandi">Kata Sandi</label>
+      <div class="sandi">
+        <input id="in-sandi" class="masukan" type="password"
+          autocomplete="current-password">
+        <button id="btn-mata" type="button" aria-label="Lihat kata sandi"><span class="msr k20">visibility_off</span></button>
+      </div>
+      <button id="btn-masuk" class="tombol tombol-blok" type="button">Masuk</button>
+      <div id="api-status" class="api-status">Memeriksa sambungan ke server…</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RANGKA APLIKASI ============ -->
+<div id="rangka" class="sembunyi">
+  <header class="kepala">
+    <div class="kepala-dalam">
+      <div class="kepala-kiri">
+        <div class="kepala-ubin"><span class="msr k20">folder_open</span></div>
+        <div class="kepala-teks">
+          <span class="folder">Folder GDrive Aktif</span>
+          <span id="kepala-folder" class="nama-folder">—</span>
+        </div>
+      </div>
+      <div class="kepala-kanan">
+        <span id="kepala-jam" class="jam">—</span>
+        <button id="btn-keluar" class="btn-keluar" type="button"><span class="msr k16">logout</span>Keluar</button>
+      </div>
+    </div>
+    <div id="bilah-muat" aria-hidden="true"><div id="bilah-muat-isi"></div></div>
+  </header>
+
+  <!-- MENU -->
+  <section id="v-menu" class="laman">
+    <div class="blok">
+      <div class="sapa">Selamat Datang, <b id="menu-nama">—</b></div>
+      <h1 class="t-headline-md" style="margin-top:2px">Input Nilai Rapor</h1>
+      <div class="peran" id="menu-peran"></div>
+    </div>
+    <div id="menu-pesan" class="pesan"></div>
+    <div class="label-seksi">Input Semester</div>
+    <div class="segmen blok" id="segmen-menu">
+      <button type="button" data-sem="Gasal" class="aktif">Gasal</button>
+      <button type="button" data-sem="Genap">Genap</button>
+    </div>
+    <div class="peran-grid blok">
+      <button id="menu-guru" class="kartu-peran" type="button">
+        <span class="ubin-ikon biru"><span class="msr k24">menu_book</span></span>
+        <span class="nama">Guru Mapel</span>
+      </button>
+      <button id="menu-wali" class="kartu-peran" type="button">
+        <span class="ubin-ikon teal"><span class="msr k24">groups</span></span>
+        <span class="nama">Wali Kelas</span>
+      </button>
+    </div>
+    <div class="kartu kartu-info" style="margin-bottom:0">
+      <span class="ubin-ikon kecil"><span class="msr k20">verified_user</span></span>
+      <div>
+        <div class="judul">SMK Kristen 2 Klaten</div>
+        <div class="isi">Pastikan semester aktif sudah sesuai sebelum melakukan pengisian nilai rapor siswa.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GURU MAPEL: DAFTAR PENUGASAN -->
+  <section id="v-mapel" class="laman sembunyi">
+    <div class="blok">
+      <div class="sapa">Selamat Datang, <b class="sapa-nama"></b></div>
+      <h1 class="t-headline-md" style="margin-top:2px">Input Nilai Rapor</h1>
+    </div>
+    <div class="kartu kartu-semester">
+      <span class="label-seksi" style="margin:0">Input Semester</span>
+      <span class="segmen kecil" id="segmen-mapel">
+        <button type="button" data-sem="Gasal" class="aktif">Gasal</button>
+        <button type="button" data-sem="Genap">Genap</button>
+      </span>
+    </div>
+    <button class="kembali" type="button" data-nav="menu"><span class="msr k20">arrow_back</span>Kembali</button>
+    <div class="kepala-seksi" style="margin-top:16px">
+      <span class="label-seksi" style="margin:0">Guru Mapel</span>
+      <span class="hitung" id="mapel-hitung"></span>
+    </div>
+    <div class="baris-muat"><span class="ket-kecil" id="penanda-mapel"></span><button id="btn-muatulang-mapel" class="tombol rangka kecil" type="button">Muat ulang</button></div>
+    <div id="mapel-pesan" class="pesan"></div>
+    <div id="mapel-daftar"></div>
+  </section>
+
+  <!-- KELAS TERPILIH / HUB -->
+  <section id="v-kelas" class="laman sembunyi">
+    <button class="kembali" type="button" data-nav="mapel"><span class="msr k20">arrow_back</span>Kembali</button>
+    <div class="tags blok" id="kelas-tags" style="margin-top:16px"></div>
+    <div id="kelas-peringatan"></div>
+    <div class="kartu">
+      <div class="kktp-baris">
+        <div class="kiri">
+          <label class="kktp-label" for="in-kktp">KKTP =</label>
+          <input id="in-kktp" type="number" min="0" max="100" step="1" inputmode="numeric">
+        </div>
+        <button id="btn-kktp" class="tombol" type="button">SIMPAN</button>
+      </div>
+      <div id="kktp-bawaan-note" class="ket-kecil sembunyi" style="margin-top:8px">KKTP ini adalah nilai bawaan dari Setting karena berkas belum memuat KKTP mapel ini. Klik SIMPAN untuk menetapkannya di berkas.</div>
+      <div class="status-simpan" data-status="kktp"></div>
+    </div>
+    <div id="kelas-pesan" class="pesan"></div>
+    <button id="btn-ke-deskripsi" class="baris-aksi-besar" type="button">
+      <span class="kiri"><span class="ubin-ikon biru"><span class="msr k24">edit_note</span></span><span class="teks">Deskripsi Capaian</span></span>
+      <span class="msr k22 panah">chevron_right</span>
+    </button>
+    <button id="btn-ke-nilai" class="baris-aksi-besar" type="button">
+      <span class="kiri"><span class="ubin-ikon biru"><span class="msr k24">assignment</span></span><span class="teks">Nilai Rapor</span></span>
+      <span class="msr k22 panah">chevron_right</span>
+    </button>
+  </section>
+
+  <!-- NILAI RAPOR -->
+  <section id="v-nilai" class="laman ada-simpan sembunyi">
+    <button class="kembali" type="button" data-nav="kelas"><span class="msr k20">arrow_back</span>Kembali</button>
+    <div class="tags blok" id="nilai-tags" style="margin-top:16px"></div>
+    <div class="kepala-laman">
+      <h1 class="t-headline-sm" style="text-transform:uppercase">Nilai Rapor</h1>
+      <span class="meta" id="nilai-meta"></span>
+    </div>
+    <div id="nilai-pesan" class="pesan"></div>
+    <div id="kelas-grid" class="daftar-nilai"></div>
+    <div class="bilah-simpan">
+      <div class="dalam">
+        <span class="status-simpan" data-status="nilai"></span>
+        <button id="btn-simpan-nilai" class="tombol" type="button">Simpan</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DESKRIPSI CAPAIAN -->
+  <section id="v-deskripsi" class="laman sempit ada-simpan sembunyi">
+    <button class="kembali" type="button" data-nav="kelas"><span class="msr k20">arrow_back</span>Kembali</button>
+    <h1 class="t-headline-sm" style="text-transform:uppercase;margin:16px 0 12px">Deskripsi Capaian</h1>
+    <div class="tags blok" id="desk-tags"></div>
+    <div id="deskripsi-pesan" class="pesan"></div>
+    <div class="kartu">
+      <div class="pratinjau-kepala">
+        <span class="pratinjau-rentang" id="pratinjau-rentang">—</span>
+        <span class="chip-kecil">Contoh Hasil</span>
+      </div>
+      <p class="pratinjau-teks" id="pratinjau-teks">Deskripsi akan tampil di sini mengikuti rentang pertama.</p>
+    </div>
+    <div id="deskripsi-grid"></div>
+    <button id="btn-rentang-tambah" class="tombol rangka tombol-blok" type="button">+ Tambah Range / Deskripsi</button>
+    <div class="bilah-simpan sempit">
+      <div class="dalam">
+        <span class="status-simpan" data-status="deskripsi"></span>
+        <button id="btn-rentang-simpan" class="tombol" type="button">Simpan</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WALI KELAS: DAFTAR ROMBEL -->
+  <section id="v-wali" class="laman sembunyi">
+    <div class="blok">
+      <div class="sapa">Selamat Datang, <b class="sapa-nama"></b></div>
+      <h1 class="t-headline-md" style="margin-top:2px">Input Nilai Rapor</h1>
+    </div>
+    <div class="kartu">
+      <div class="label-seksi">Input Semester</div>
+      <div class="segmen" id="segmen-wali" style="margin:0">
+        <button type="button" data-sem="Gasal" class="aktif">Gasal</button>
+        <button type="button" data-sem="Genap">Genap</button>
+      </div>
+    </div>
+    <button class="kembali" type="button" data-nav="menu"><span class="msr k20">arrow_back</span>Kembali</button>
+    <div class="kepala-laman" style="margin-top:16px">
+      <h1 class="t-headline-sm" style="text-transform:uppercase">Wali Kelas</h1>
+      <span class="meta">Pilih Rombel</span>
+    </div>
+    <div class="baris-muat"><span class="ket-kecil" id="penanda-wali"></span><button id="btn-muatulang-wali" class="tombol rangka kecil" type="button">Muat ulang</button></div>
+    <div id="wali-pesan" class="pesan"></div>
+    <div id="wali-daftar"></div>
+  </section>
+
+  <!-- ROMBEL WALI -->
+  <section id="v-rombel" class="laman sembunyi">
+    <button class="kembali" type="button" data-nav="wali"><span class="msr k20">arrow_back</span>Kembali</button>
+    <div class="tags blok" id="rombel-tags" style="margin-top:16px"></div>
+    <div id="rombel-peringatan"></div>
+    <div class="blok">
+      <h1 class="t-headline-md"><span>WALI KELAS </span><span id="rombel-judul">—</span></h1>
+      <div class="t-body-sm" id="rombel-wali" style="margin-top:2px"></div>
+    </div>
+    <div class="kartu kartu-semester">
+      <span style="font-size:14px;font-weight:600;color:var(--primary)">Semester</span>
+      <span class="segmen kecil" id="segmen-rombel">
+        <button type="button" data-sem="Gasal" class="aktif">Gasal</button>
+        <button type="button" data-sem="Genap">Genap</button>
+      </span>
+    </div>
+    <div id="rombel-pesan" class="pesan"></div>
+    <div class="kartu">
+      <button id="btn-ke-statistik" class="tombol tombol-blok" type="button"><span class="msr k20">bar_chart</span>Statistik</button>
+    </div>
+    <div class="kartu kartu-seksi">
+      <h2>Input Catatan Akademik</h2>
+      <button class="btn-mode" type="button" data-seksi="akademik">Isi Catatan Akademik</button>
+    </div>
+    <div class="kartu kartu-seksi">
+      <h2>Input Ketidakhadiran</h2>
+      <button class="btn-mode" type="button" data-seksi="absen">Sakit / Izin / Tanpa Keterangan</button>
+    </div>
+    <div class="kartu kartu-seksi">
+      <h2>Input Ekstrakurikuler</h2>
+      <button class="btn-mode" type="button" data-seksi="ekstra">Daftar &amp; Nilai Ekstra</button>
+    </div>
+    <div class="kartu kartu-seksi">
+      <h2>Deskripsi Karakter</h2>
+      <button class="btn-mode" type="button" data-seksi="deskkarakter">5 Nilai Utama</button>
+    </div>
+    <div class="kartu kartu-seksi">
+      <h2>Input Catatan Perkembangan Karakter</h2>
+      <button class="btn-mode" type="button" data-seksi="karakter">Isi Catatan Karakter</button>
+    </div>
+  </section>
+
+  <!-- STATISTIK WALI -->
+  <section id="v-statistik" class="laman sempit sembunyi">
+    <button class="kembali" type="button" data-nav="rombel"><span class="msr k20">arrow_back</span>Kembali</button>
+    <div class="tags blok" id="statistik-tags" style="margin-top:16px"></div>
+    <div class="kepala-laman">
+      <h1 class="t-headline-md" style="text-transform:uppercase">Statistik</h1>
+      <span class="meta" id="statistik-sub"></span>
+    </div>
+    <div id="statistik-isi"></div>
+  </section>
+
+  <!-- CATATAN PER MURID (AKADEMIK / KARAKTER) -->
+  <section id="v-catatan" class="laman ada-simpan sembunyi">
+    <button class="kembali" type="button" data-nav="rombel"><span class="msr k20">arrow_back</span>Kembali</button>
+    <h1 id="catatan-judul" class="t-headline-md blok" style="margin-top:16px">—</h1>
+    <div id="catatan-pesan" class="pesan"></div>
+    <div id="catatan-daftar"></div>
+    <div class="bilah-simpan">
+      <div class="dalam">
+        <span class="status-simpan" data-status="catatan"></span>
+        <button id="btn-catatan-simpan" class="tombol" type="button">Simpan</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- KETIDAKHADIRAN -->
+  <section id="v-absen" class="laman ada-simpan sembunyi">
+    <button class="kembali" type="button" data-nav="rombel"><span class="msr k20">arrow_back</span>Kembali</button>
+    <div class="tags blok" id="absen-tags" style="margin-top:16px"></div>
+    <div class="kepala-laman">
+      <h1 class="t-headline-sm" style="text-transform:uppercase">Input Ketidakhadiran</h1>
+    </div>
+    <div class="t-body-sm blok">Catat ketidakhadiran siswa. Surat keterangan yang sudah terunggah lewat aplikasi utama tetap terbaca di sini; unggah surat baru sementara lewat aplikasi utama.</div>
+    <div id="absen-pesan" class="pesan"></div>
+    <div class="kartu-tabel">
+      <div class="bar-tambah">
+        <span class="teks" style="font-size:13px;font-weight:600;color:var(--redup)">ENTRI KETIDAKHADIRAN</span>
+        <span class="total" id="absen-total"></span>
+      </div>
+      <div id="absen-baris"></div>
+      <div class="form-tambah">
+        <label class="lbl" for="absen-murid" style="margin:0">Tambah entri — Murid</label>
+        <select id="absen-murid" class="masukan"></select>
+        <div class="baris2">
+          <input id="absen-tanggal" type="date">
+          <select id="absen-ket">
+            <option value="S">S — Sakit</option>
+            <option value="I">I — Izin</option>
+            <option value="TK">TK — Tanpa Keterangan</option>
+          </select>
+        </div>
+        <button id="btn-absen-tambah" class="tombol rangka" type="button">+ Tambah Entri</button>
+      </div>
+      <div class="absen-rekap" id="absen-rekap"></div>
+    </div>
+    <div class="bilah-simpan">
+      <div class="dalam">
+        <span class="status-simpan" data-status="absen"></span>
+        <button id="btn-absen-simpan" class="tombol" type="button">Simpan</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- EKSTRAKURIKULER -->
+  <section id="v-ekstra" class="laman ada-simpan sembunyi">
+    <button class="kembali" type="button" data-nav="rombel"><span class="msr k20">arrow_back</span>Kembali</button>
+    <div class="tags blok" id="ekstra-tags" style="margin-top:16px"></div>
+    <div class="kepala-laman">
+      <h1 class="t-headline-sm" style="text-transform:uppercase">Ekstrakurikuler</h1>
+      <span class="meta" id="ekstra-meta"></span>
+    </div>
+    <div id="ekstra-pesan" class="pesan"></div>
+    <div class="kartu">
+      <div class="label-seksi">Daftar Ekstra</div>
+      <div id="ekstra-daftar-grid"></div>
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button id="btn-ekstra-tambah" class="tombol rangka kecil" type="button">+ Tambah Ekstra</button>
+        <button id="btn-ekstra-daftar-simpan" class="tombol kecil" type="button">Simpan Daftar</button>
+        <span class="status-simpan sejajar" data-status="ekstra-daftar"></span>
+      </div>
+    </div>
+    <div class="kartu-tabel">
+      <div class="gulir-x">
+        <table class="tabel tabel-ekstra" id="ekstra-nilai-tabel"></table>
+      </div>
+    </div>
+    <div class="petunjuk">Geser tabel ke samping untuk melihat semua ekstra.</div>
+    <div class="bilah-simpan">
+      <div class="dalam">
+        <span class="status-simpan" data-status="ekstra-nilai"></span>
+        <button id="btn-ekstra-nilai-simpan" class="tombol" type="button">Simpan Nilai</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- DESKRIPSI KARAKTER -->
+  <section id="v-deskkarakter" class="laman ada-simpan sembunyi">
+    <button class="kembali" type="button" data-nav="rombel"><span class="msr k20">arrow_back</span>Kembali</button>
+    <h1 class="t-headline-md blok" style="margin-top:16px">Deskripsi Karakter</h1>
+    <div class="t-body-sm blok">Pilih satu deskripsi untuk tiap murid dari 5 nilai utama.</div>
+    <div id="deskkarakter-pesan" class="pesan"></div>
+    <div id="deskkarakter-daftar"></div>
+    <div class="bilah-simpan">
+      <div class="dalam">
+        <span class="status-simpan" data-status="deskkarakter"></span>
+        <button id="btn-deskkarakter-simpan" class="tombol" type="button">Simpan</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEGER -->
+  <section id="v-leger" class="laman sempit sembunyi">
+    <div class="label-seksi">Semester</div>
+    <div class="segmen blok" id="segmen-leger">
+      <button type="button" data-sem="Gasal" class="aktif">Gasal</button>
+      <button type="button" data-sem="Genap">Genap</button>
+    </div>
+    <div class="label-seksi">Rombel</div>
+    <div class="baris-muat"><span class="ket-kecil" id="penanda-leger"></span><button id="btn-muatulang-leger" class="tombol rangka kecil" type="button">Muat ulang</button></div>
+    <div id="leger-pesan" class="pesan"></div>
+    <div id="leger-daftar"></div>
+    <div class="kartu">
+      <div class="legenda-baris"><span class="titik hijau"></span>Sudah lengkap</div>
+      <div class="legenda-baris" style="margin-bottom:0"><span class="titik merah"></span>Belum lengkap</div>
+      <div class="ket-kecil" style="margin-top:8px">Unduh PDF leger sementara lewat aplikasi utama — API leger PDF belum tersedia di jalur Space.</div>
+    </div>
+  </section>
+
+  <!-- SPANDUK DRAF + DIALOG -->
+  <div id="spanduk-draf" class="sembunyi">
+    <span id="draf-teks"></span>
+    <span class="draf-aksi">
+      <button id="draf-pulihkan" class="tombol kecil" type="button">Pulihkan</button>
+      <button id="draf-buang" class="tombol rangka kecil" type="button">Buang</button>
+    </span>
+  </div>
+  <div id="dialog-kotor" class="lapisan sembunyi">
+    <div class="dialog-kartu">
+      <h3 class="t-title-lg" style="color:var(--primary)">Perubahan belum disimpan</h3>
+      <p id="kotor-teks" class="t-body-sm" style="margin-top:8px;font-size:14px;line-height:20px;color:var(--teks)"></p>
+      <div class="dialog-aksi">
+        <button id="kotor-simpan" class="tombol tombol-blok" type="button">Simpan &amp; lanjut</button>
+        <button id="kotor-buang" class="tombol rangka tombol-blok" type="button">Buang perubahan</button>
+        <button id="kotor-batal" class="tombol rangka tombol-blok" type="button">Batal</button>
+      </div>
+    </div>
+  </div>
+  <div id="dialog-tersimpan" class="lapisan sembunyi">
+    <div class="dialog-kartu kartu-tersimpan">
+      <div class="ikon-tersimpan"><span class="msr isi">check_circle</span></div>
+      <h3 class="t-title-lg" style="color:var(--primary)">Perubahan sudah disimpan</h3>
+      <div class="dialog-aksi">
+        <button id="tersimpan-ok" class="tombol tombol-blok" type="button">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="navbawah" id="navbawah">
+    <button type="button" data-nav="menu" class="aktif"><span class="msr k22 isi">home</span>Menu</button>
+    <button type="button" data-nav="leger"><span class="msr k22">table_chart</span>Leger</button>
+  </nav>
+</div>
+
+<script>
+// INPUT NILAI RAPOR — CEPAT. Klien statis untuk API GAS v0.6.0.
+// Kontrak (terbukti Fase 2a): baca via GET ?api=1; tulis & login
+// via POST Content-Type text/plain berbadan JSON (application/json
+// gugur di preflight). Token sesi hanya di sessionStorage tab ini.
+// Tidak ada kredensial / nilai / data murid yang tertanam di berkas.
+var EXEC_URL = 'https://script.google.com/macros/s/' +
+  'AKfycbyxs25PYeahED_aSu3rFrHJdcijCFOrqv4DRWZSfVNiU311JOiioFrbVkyv-' +
+  '_R5GYsp1Q/exec';
+
+var S = {
+  token: '', sesi: null, semesterAktif: 'Gasal', semester: 'Gasal',
+  konteks: null,      // hasil muatKonteks terakhir
+  kelas: null,        // hasil muatGrid terakhir (+ semester/rombel/mapel)
+  wali: null,         // hasil muatWali terakhir (+ semester/rombel)
+  catatanJenis: '',   // AKADEMIK | KARAKTER
+  absenEdits: [],     // salinan kerja entri absen
+  laman: ''           // id laman yang sedang tampil
+};
+
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function pesan(id, teks, sukses) {
+  var el = $(id);
+  if (!el) return;
+  el.textContent = teks || '';
+  el.className = 'pesan' + (teks ? (sukses ? ' sukses' : ' galat') : '');
+}
+function pesanInfo(id, teks) {
+  var el = $(id);
+  if (!el) return;
+  el.textContent = teks || '';
+  el.className = 'pesan' + (teks ? ' info' : '');
+}
+function jamSekarang() {
+  var d = new Date();
+  function p(n) { return (n < 10 ? '0' : '') + n; }
+  return p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function tagsHtml(semester, rombel, mapel) {
+  var h = '<span class="tag' + (semester === 'Gasal' ? ' gasal' : '') +
+    '">' + esc(semester) + '</span>';
+  if (rombel) h += '<span class="tag">' + esc(rombel) + '</span>';
+  if (mapel) h += '<span class="tag">' + esc(mapel) + '</span>';
+  return h;
+}
+function peringatanHtml(daftar) {
+  if (!daftar || !daftar.length) return '';
+  return daftar.map(function (p) {
+    return '<div class="peringatan">' + esc(p) + '</div>';
+  }).join('');
+}
+
+// ---------- bilah progres muat (jujur per tahap, pola klien lama) ----------
+var bilah_ = { aktif: 0, persen: 0, timer: 0 };
+function bilahMulai_() {
+  bilah_.aktif++;
+  if (bilah_.aktif > 1) return;
+  var isi = $('bilah-muat-isi');
+  if (!isi) return;
+  bilah_.persen = 8;
+  isi.style.transition = 'none';
+  isi.style.opacity = '1';
+  isi.style.width = '8%';
+  clearInterval(bilah_.timer);
+  bilah_.timer = setInterval(function () {
+    if (bilah_.persen < 70) {
+      bilah_.persen += (70 - bilah_.persen) * 0.045;
+      isi.style.width = bilah_.persen + '%';
+    }
+  }, 90);
+}
+function bilahJawaban_() {
+  var isi = $('bilah-muat-isi');
+  if (!isi || !bilah_.aktif) return;
+  if (bilah_.persen < 88) {
+    bilah_.persen = 88;
+    isi.style.width = '88%';
+  }
+}
+function bilahSelesai_() {
+  if (bilah_.aktif > 0) bilah_.aktif--;
+  if (bilah_.aktif > 0) return;
+  var isi = $('bilah-muat-isi');
+  if (!isi) return;
+  clearInterval(bilah_.timer);
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      isi.style.transition = 'width .18s ease, opacity .3s ease .12s';
+      isi.style.width = '100%';
+      isi.style.opacity = '0';
+      setTimeout(function () {
+        if (!bilah_.aktif) {
+          isi.style.transition = 'none';
+          isi.style.width = '0';
+          bilah_.persen = 0;
+        }
+      }, 480);
+    });
+  });
+}
+
+// ---------- lapisan API ----------
+function tanganiAmplop_(json) {
+  if (json && json.sesiBerakhir) {
+    paksaKeluar();
+    return { ok: false, error: 'SESI_BERAKHIR', sesiBerakhir: true };
+  }
+  return json;
+}
+function apiGet(aksi, params) {
+  var q = { api: '1', aksi: aksi };
+  if (S.token) q.token = S.token;
+  Object.keys(params || {}).forEach(function (k) {
+    if (params[k] !== undefined && params[k] !== null) q[k] = params[k];
+  });
+  var qs = Object.keys(q).map(function (k) {
+    return encodeURIComponent(k) + '=' + encodeURIComponent(q[k]);
+  }).join('&');
+  bilahMulai_();
+  return fetch(EXEC_URL + '?' + qs, { method: 'GET' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { bilahJawaban_(); bilahSelesai_(); return tanganiAmplop_(j); })
+    .catch(function () {
+      bilahSelesai_();
+      return { ok: false, error: 'Tidak dapat menghubungi server. Periksa sambungan internet Anda, lalu coba lagi.' };
+    });
+}
+function apiPost(obj) {
+  var badan = {};
+  Object.keys(obj || {}).forEach(function (k) { badan[k] = obj[k]; });
+  if (S.token && !badan.token) badan.token = S.token;
+  bilahMulai_();
+  return fetch(EXEC_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(badan)
+  }).then(function (r) { return r.json(); })
+    .then(function (j) { bilahJawaban_(); bilahSelesai_(); return tanganiAmplop_(j); })
+    .catch(function () {
+      bilahSelesai_();
+      return { ok: false, error: 'Tidak dapat menghubungi server. Periksa sambungan internet Anda, lalu coba lagi.' };
+    });
+}
+
+// ---------- sesi ----------
+var K_TOKEN = 'inrc.token', K_SESI = 'inrc.sesi';
+function simpanSesi_() {
+  try {
+    if (S.token) sessionStorage.setItem(K_TOKEN, S.token);
+    if (S.sesi) sessionStorage.setItem(K_SESI, JSON.stringify(S.sesi));
+  } catch (e) {}
+}
+function hapusSesi_() {
+  S.token = ''; S.sesi = null; S.konteks = null;
+  S.kelas = null; S.wali = null;
+  try {
+    sessionStorage.removeItem(K_TOKEN);
+    sessionStorage.removeItem(K_SESI);
+    Object.keys(sessionStorage).filter(function (k) {
+      return k.indexOf('inrc.draf.') === 0;
+    }).forEach(function (k) { sessionStorage.removeItem(k); });
+  } catch (e) {}
+}
+function paksaKeluar() {
+  hapusSesi_();
+  tampilLogin('Sesi berakhir. Silakan masuk lagi.');
+}
+function tampilLogin(teks) {
+  $('rangka').classList.add('sembunyi');
+  $('v-login').classList.remove('sembunyi');
+  S.laman = 'v-login';
+  $('in-sandi').value = '';
+  pesan('login-pesan', teks || '', false);
+  window.scrollTo(0, 0);
+}
+function masukAplikasi() {
+  $('v-login').classList.add('sembunyi');
+  $('rangka').classList.remove('sembunyi');
+  document.querySelectorAll('.sapa-nama').forEach(function (el) {
+    el.textContent = S.sesi ? S.sesi.nama : '';
+  });
+  $('menu-nama').textContent = S.sesi ? S.sesi.nama : '';
+}
+
+// ---------- konteks edit: penjaga + draf + status ----------
+var editReg = {};   // nama -> {laman, label, kumpulkan, terapkan, simpan, kunciKonteks}
+var editDasar = {}; // nama -> string dasar
+function daftarEdit(nama, opts) { editReg[nama] = opts; }
+function tetapkanDasar(nama) {
+  var o = editReg[nama];
+  if (o) editDasar[nama] = o.kumpulkan();
+  statusSegar(nama);
+}
+function editKotor(nama) {
+  var o = editReg[nama];
+  if (!o || editDasar[nama] === undefined) return false;
+  return o.kumpulkan() !== editDasar[nama];
+}
+function statusSegar(nama) {
+  var o = editReg[nama];
+  if (!o) return;
+  document.querySelectorAll('[data-status="' + nama + '"]')
+    .forEach(function (el) {
+      if (editKotor(nama)) {
+        el.textContent = 'Belum disimpan';
+        el.classList.add('kotor');
+      } else if (el.dataset.tersimpan) {
+        el.textContent = 'Tersimpan ' + el.dataset.tersimpan;
+        el.classList.remove('kotor');
+      } else {
+        el.textContent = '';
+        el.classList.remove('kotor');
+      }
+    });
+}
+function tandaiTersimpan(nama) {
+  document.querySelectorAll('[data-status="' + nama + '"]')
+    .forEach(function (el) { el.dataset.tersimpan = jamSekarang(); });
+  hapusDraf(nama);
+  tetapkanDasar(nama);
+}
+// Draf kerja di sessionStorage tab ini saja (pola spanduk draf
+// klien lama): suntingan yang belum disimpan selamat dari
+// pindah laman / sesi berakhir di tab yang sama, dan ditawarkan
+// untuk dipulihkan saat konteksnya dibuka lagi.
+function kunciDraf_(nama) {
+  var o = editReg[nama];
+  return 'inrc.draf.' + nama + '.' + (o && o.kunciKonteks ? o.kunciKonteks() : '');
+}
+function tulisDraf(nama) {
+  var o = editReg[nama];
+  if (!o) return;
+  try {
+    if (editKotor(nama)) {
+      sessionStorage.setItem(kunciDraf_(nama), o.kumpulkan());
+    } else {
+      sessionStorage.removeItem(kunciDraf_(nama));
+    }
+  } catch (e) {}
+  statusSegar(nama);
+}
+function hapusDraf(nama) {
+  try { sessionStorage.removeItem(kunciDraf_(nama)); } catch (e) {}
+}
+function cekDraf(nama) {
+  var o = editReg[nama];
+  if (!o || !o.terapkan) return;
+  var mentah = null;
+  try { mentah = sessionStorage.getItem(kunciDraf_(nama)); } catch (e) {}
+  if (!mentah || mentah === editDasar[nama]) return;
+  $('draf-teks').textContent = 'Ada ' + o.label +
+    ' yang belum disimpan dari kunjungan sebelumnya di tab ini.';
+  $('spanduk-draf').classList.remove('sembunyi');
+  $('draf-pulihkan').onclick = function () {
+    $('spanduk-draf').classList.add('sembunyi');
+    o.terapkan(mentah);
+    statusSegar(nama);
+  };
+  $('draf-buang').onclick = function () {
+    $('spanduk-draf').classList.add('sembunyi');
+    hapusDraf(nama);
+  };
+}
+
+// ---------- navigasi + penjaga perubahan ----------
+var LAMAN = ['v-menu', 'v-mapel', 'v-kelas', 'v-nilai', 'v-deskripsi',
+  'v-wali', 'v-rombel', 'v-statistik', 'v-catatan', 'v-absen',
+  'v-ekstra', 'v-deskkarakter', 'v-leger'];
+function tampil(id) {
+  LAMAN.forEach(function (v) {
+    $(v).classList.toggle('sembunyi', v !== id);
+  });
+  S.laman = id;
+  document.querySelectorAll('#navbawah button').forEach(function (b) {
+    var tujuan = b.getAttribute('data-nav');
+    b.classList.toggle('aktif',
+      (tujuan === 'menu' && id === 'v-menu') ||
+      (tujuan === 'leger' && id === 'v-leger'));
+  });
+  $('spanduk-draf').classList.add('sembunyi');
+  window.scrollTo(0, 0);
+}
+function konteksDiLaman_(id) {
+  return Object.keys(editReg).filter(function (nama) {
+    return editReg[nama].laman === id && editKotor(nama);
+  });
+}
+var pergiAntre_ = null;
+function pergi(id, aksi) {
+  var kotor = konteksDiLaman_(S.laman);
+  if (!kotor.length || id === S.laman) { aksi(); return; }
+  pergiAntre_ = { aksi: aksi, kotor: kotor };
+  $('kotor-teks').textContent = 'Ada perubahan ' +
+    kotor.map(function (n) { return editReg[n].label; }).join(' dan ') +
+    ' yang belum disimpan. Simpan dulu sebelum berpindah?';
+  $('dialog-kotor').classList.remove('sembunyi');
+}
+$('kotor-batal').addEventListener('click', function () {
+  $('dialog-kotor').classList.add('sembunyi');
+  pergiAntre_ = null;
+});
+$('kotor-buang').addEventListener('click', function () {
+  var a = pergiAntre_;
+  $('dialog-kotor').classList.add('sembunyi');
+  pergiAntre_ = null;
+  if (a) {
+    a.kotor.forEach(function (n) { hapusDraf(n); });
+    a.aksi();
+  }
+});
+$('kotor-simpan').addEventListener('click', function () {
+  var a = pergiAntre_;
+  if (!a) return;
+  var rantai = Promise.resolve(true);
+  a.kotor.forEach(function (n) {
+    rantai = rantai.then(function (ok) {
+      return ok ? editReg[n].simpan() : false;
+    });
+  });
+  rantai.then(function (ok) {
+    if (ok) {
+      $('dialog-kotor').classList.add('sembunyi');
+      pergiAntre_ = null;
+      a.aksi();
+    } else {
+      // Simpan gagal: tetap di laman ini agar pesan galat pada
+      // laman sumber terlihat; dialog ditutup.
+      $('dialog-kotor').classList.add('sembunyi');
+      pergiAntre_ = null;
+    }
+  });
+});
+function popupTersimpan() {
+  $('dialog-tersimpan').classList.remove('sembunyi');
+}
+$('tersimpan-ok').addEventListener('click', function () {
+  $('dialog-tersimpan').classList.add('sembunyi');
+});
+
+// Penanganan konflik cap yang seragam: tampilkan pesan server apa
+// adanya, muat ulang konteks dari server, beri tahu guru.
+function tanganiKonflik_(json, idPesan, muatUlang) {
+  if (!json || !json.konflik) return false;
+  pesan(idPesan, (json.error || 'Data telah berubah.') +
+    ' Data sudah dimuat ulang — periksa kembali sebelum menyimpan.', false);
+  muatUlang();
+  return true;
+}
+
+// ---------- segmen semester ----------
+function segmenAtur(id, nilai) {
+  document.querySelectorAll('#' + id + ' button').forEach(function (b) {
+    b.classList.toggle('aktif', b.getAttribute('data-sem') === nilai);
+  });
+}
+function segmenIkat(id, onchange) {
+  document.querySelectorAll('#' + id + ' button').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var nilai = b.getAttribute('data-sem');
+      if (nilai === S.semester) { segmenAtur(id, nilai); return; }
+      S.semester = nilai;
+      segmenAtur(id, nilai);
+      onchange(nilai);
+    });
+  });
+}
+function semuaSegmenSinkron() {
+  ['segmen-menu', 'segmen-mapel', 'segmen-wali', 'segmen-rombel',
+   'segmen-leger'].forEach(function (id) { segmenAtur(id, S.semester); });
+}
+</script>
+<script>
+// ---------- masuk & menu ----------
+function peranTeks_() {
+  if (!S.konteks || !S.sesi) return '';
+  var bagian = [];
+  if (S.sesi.admin) bagian.push('Admin');
+  if (S.konteks.mapelSaya.length) bagian.push('Guru Mapel');
+  if (S.konteks.rombelSaya.length) {
+    bagian.push('Wali Kelas ' + S.konteks.rombelSaya.map(function (r) {
+      return r.rombel;
+    }).join(', '));
+  }
+  return bagian.join(' • ');
+}
+function muatKonteks(semester) {
+  return apiGet('muatKonteks', { semester: semester }).then(function (j) {
+    if (!j.ok) {
+      if (!j.sesiBerakhir) pesan('menu-pesan', j.error, false);
+      return false;
+    }
+    S.konteks = j.data;
+    S.semester = j.data.semester || semester;
+    $('kepala-folder').textContent = j.data.folderAktif || '—';
+    $('menu-peran').textContent = peranTeks_();
+    $('menu-guru').disabled = !j.data.mapelSaya.length;
+    $('menu-wali').disabled = !j.data.rombelSaya.length;
+    semuaSegmenSinkron();
+    if (S.sesi && S.sesi.wajibGanti) {
+      pesanInfo('menu-pesan', 'Kata sandi Anda perlu diganti. ' +
+        'Penggantian kata sandi sementara lewat aplikasi utama.');
+    }
+    return true;
+  });
+}
+function masukMenu() {
+  masukAplikasi();
+  tampil('v-menu');
+  return muatKonteks(S.semester);
+}
+$('btn-masuk').addEventListener('click', function () {
+  var kode = $('in-kode').value.trim();
+  var sandi = $('in-sandi').value;
+  var btn = $('btn-masuk');
+  btn.disabled = true;
+  pesan('login-pesan', '', false);
+  apiPost({ aksi: 'login', kode: kode, sandi: sandi }).then(function (j) {
+    btn.disabled = false;
+    if (!j.ok) {
+      // Pesan server ditampilkan apa adanya (seragam untuk semua
+      // kegagalan masuk, dari apiMasuk).
+      pesan('login-pesan', j.error, false);
+      return;
+    }
+    S.token = j.data.token;
+    S.sesi = j.data.sesi;
+    S.semesterAktif = j.data.semesterAktif || 'Gasal';
+    S.semester = S.semesterAktif;
+    simpanSesi_();
+    $('kepala-folder').textContent = j.data.folderAktif || '—';
+    masukMenu();
+  });
+});
+$('btn-mata').addEventListener('click', function () {
+  var inp = $('in-sandi');
+  var tampilSandi = inp.type === 'password';
+  inp.type = tampilSandi ? 'text' : 'password';
+  this.innerHTML = '<span class="msr k20">' +
+    (tampilSandi ? 'visibility' : 'visibility_off') + '</span>';
+});
+[$('in-kode'), $('in-sandi')].forEach(function (el) {
+  el.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') $('btn-masuk').click();
+  });
+});
+function keluar() {
+  var token = S.token;
+  hapusSesi_();
+  tampilLogin('');
+  if (token) {
+    fetch(EXEC_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ aksi: 'keluar', token: token })
+    }).catch(function () {});
+  }
+}
+$('btn-keluar').addEventListener('click', function () {
+  pergi('v-login', keluar);
+});
+$('menu-guru').addEventListener('click', function () {
+  pergi('v-mapel', function () { renderMapel(); tampil('v-mapel'); });
+});
+$('menu-wali').addEventListener('click', function () {
+  pergi('v-wali', function () { renderWaliDaftar(); tampil('v-wali'); });
+});
+
+// ---------- guru mapel: daftar ----------
+function renderMapel() {
+  var daftar = (S.konteks && S.konteks.mapelSaya) || [];
+  $('mapel-hitung').textContent = daftar.length + ' penugasan';
+  $('penanda-mapel').textContent = 'Dimuat ' + jamSekarang();
+  var grup = {}, urut = [];
+  daftar.forEach(function (p) {
+    if (!grup[p.mapel]) { grup[p.mapel] = []; urut.push(p.mapel); }
+    grup[p.mapel].push(p);
+  });
+  $('mapel-daftar').innerHTML = urut.map(function (mapel) {
+    return '<div class="grup">' + esc(mapel) + '</div>' +
+      grup[mapel].map(function (p) {
+        return '<button class="item" type="button" data-rombel="' +
+          esc(p.rombel) + '" data-mapel="' + esc(p.mapel) + '">' +
+          '<span class="isi"><b>' + esc(p.rombel) + '</b><small>' +
+          esc(p.guru || '') + '</small></span>' +
+          '<span class="msr k22 panah">chevron_right</span></button>';
+      }).join('');
+  }).join('') || '<div class="kartu">Belum ada penugasan mapel pada semester ini.</div>';
+  document.querySelectorAll('#mapel-daftar .item').forEach(function (b) {
+    b.addEventListener('click', function () {
+      bukaKelas(b.getAttribute('data-rombel'), b.getAttribute('data-mapel'));
+    });
+  });
+}
+$('btn-muatulang-mapel').addEventListener('click', function () {
+  muatKonteks(S.semester).then(function () { renderMapel(); });
+});
+
+// ---------- kelas: muat grid, hub, KKTP ----------
+function muatGrid() {
+  var k = S.kelas;
+  return apiGet('muatGrid', {
+    semester: k.semester, rombel: k.rombel, mapel: k.mapel
+  }).then(function (j) {
+    if (!j.ok) {
+      if (!j.sesiBerakhir) pesan('mapel-pesan', j.error, false);
+      return false;
+    }
+    S.kelas = j.data;
+    return true;
+  });
+}
+function bukaKelas(rombel, mapel) {
+  S.kelas = { semester: S.semester, rombel: rombel, mapel: mapel };
+  pergi('v-kelas', function () {
+    muatGrid().then(function (ok) {
+      if (ok) { renderKelas(); tampil('v-kelas'); }
+      else tampil('v-mapel');
+    });
+  });
+}
+function renderKelas() {
+  var k = S.kelas;
+  $('kelas-tags').innerHTML = tagsHtml(k.semester, k.rombel, k.mapel);
+  $('kelas-peringatan').innerHTML = peringatanHtml(k.peringatan);
+  $('in-kktp').value = (k.kktp === null || k.kktp === undefined) ? '' : k.kktp;
+  $('kktp-bawaan-note').classList.toggle('sembunyi', !k.kktpDariBawaan);
+  pesan('kelas-pesan', '', false);
+  tetapkanDasar('kktp');
+  cekDraf('kktp');
+}
+function simpanKktp_() {
+  var k = S.kelas;
+  var v = $('in-kktp').value.trim();
+  var n = v === '' ? NaN : Number(v);
+  if (!isFinite(n) || n < 0 || n > 100) {
+    pesan('kelas-pesan', 'KKTP harus bilangan 0–100.', false);
+    return Promise.resolve(false);
+  }
+  var btn = $('btn-kktp');
+  btn.disabled = true;
+  return apiPost({
+    aksi: 'simpanKktp', semester: k.semester, rombel: k.rombel,
+    mapel: k.mapel, kktp: n, capDasar: k.cap,
+    capWilayah: k.capWilayah ? k.capWilayah.kktp : undefined
+  }).then(function (j) {
+    btn.disabled = false;
+    if (tanganiKonflik_(j, 'kelas-pesan', function () {
+      muatGrid().then(function (ok) { if (ok) renderKelas(); });
+    })) return false;
+    if (!j.ok) { pesan('kelas-pesan', j.error, false); return false; }
+    k.cap = j.data.cap;
+    k.capWilayah = j.data.capWilayah;
+    k.kktp = n;
+    k.kktpDariBawaan = false;
+    $('kktp-bawaan-note').classList.add('sembunyi');
+    tandaiTersimpan('kktp');
+    pesan('kelas-pesan', j.data.pesan || 'KKTP tersimpan.', true);
+    return true;
+  });
+}
+$('btn-kktp').addEventListener('click', simpanKktp_);
+$('btn-ke-nilai').addEventListener('click', function () {
+  pergi('v-nilai', function () { renderNilai(); tampil('v-nilai'); });
+});
+$('btn-ke-deskripsi').addEventListener('click', function () {
+  pergi('v-deskripsi', function () { renderDeskripsi(); tampil('v-deskripsi'); });
+});
+
+// ---------- nilai rapor ----------
+function deskripsiUntuk_(nilaiStr) {
+  var k = S.kelas;
+  if (nilaiStr === '' || nilaiStr === null || nilaiStr === undefined) return '';
+  var n = Number(String(nilaiStr).replace(',', '.'));
+  if (!isFinite(n)) return '';
+  var cocok = (k.rentang || []).filter(function (r) {
+    return n >= Number(r.dari) && n <= Number(r.sampai);
+  })[0];
+  return cocok ? cocok.deskripsi : 'Di luar rentang deskripsi';
+}
+function renderNilai() {
+  var k = S.kelas;
+  $('nilai-tags').innerHTML = tagsHtml(k.semester, k.rombel, k.mapel);
+  $('nilai-meta').textContent = k.murid.length + ' murid • KKTP ' +
+    (k.kktp === null || k.kktp === undefined ? '—' : k.kktp);
+  pesan('nilai-pesan', '', false);
+  $('kelas-grid').innerHTML = k.murid.map(function (m) {
+    var v = (m.nilai === null || m.nilai === undefined) ? '' : String(m.nilai);
+    var bawah = v !== '' && isFinite(Number(v.replace(',', '.'))) &&
+      k.kktp !== null && Number(v.replace(',', '.')) < Number(k.kktp);
+    return '<div class="baris-nilai' + (bawah ? ' bawah' : '') + '">' +
+      '<div class="kiri"><span class="lencana-no">' + esc(m.urut) +
+      '</span><div style="min-width:0"><span class="nama-tampil">' +
+      esc(m.nama) + '</span><span class="desk-tampil">' +
+      esc(deskripsiUntuk_(v)) + '</span></div></div>' +
+      '<input class="nilai" type="text" inputmode="decimal" ' +
+      'data-nis="' + esc(m.nis) + '" data-nama="' + esc(m.nama) +
+      '" value="' + esc(v) + '" aria-label="Nilai ' + esc(m.nama) +
+      '"></div>';
+  }).join('');
+  document.querySelectorAll('#kelas-grid input.nilai').forEach(function (inp) {
+    inp.addEventListener('input', function () {
+      var baris = inp.closest('.baris-nilai');
+      var v = inp.value.trim();
+      var n = Number(v.replace(',', '.'));
+      baris.querySelector('.desk-tampil').textContent = deskripsiUntuk_(v);
+      baris.classList.toggle('bawah', v !== '' && isFinite(n) &&
+        S.kelas.kktp !== null && n < Number(S.kelas.kktp));
+      inp.classList.remove('salah');
+      tulisDraf('nilai');
+    });
+  });
+  tetapkanDasar('nilai');
+  cekDraf('nilai');
+}
+function kumpulkanNilai_() {
+  var entri = [];
+  document.querySelectorAll('#kelas-grid input.nilai').forEach(function (inp) {
+    entri.push({ nis: inp.dataset.nis, nilai: inp.value });
+  });
+  return JSON.stringify(entri);
+}
+function simpanNilai_() {
+  var k = S.kelas;
+  var entri = [], salah = null;
+  document.querySelectorAll('#kelas-grid input.nilai').forEach(function (inp) {
+    inp.classList.remove('salah');
+    var v = inp.value.trim();
+    if (v !== '') {
+      var n = Number(v.replace(',', '.'));
+      if (!isFinite(n) || n < 0 || n > 100) {
+        inp.classList.add('salah');
+        salah = inp.dataset.nama + ' = ' + v;
+      }
+    }
+    entri.push({ nis: inp.dataset.nis, nilai: v });
+  });
+  if (salah) {
+    pesan('nilai-pesan', 'Nilai tidak sah: ' + salah +
+      ' (harus 0–100). Perbaiki dulu — tidak ada yang disimpan.', false);
+    return Promise.resolve(false);
+  }
+  var btn = $('btn-simpan-nilai');
+  btn.disabled = true;
+  return apiPost({
+    aksi: 'simpanNilai', semester: k.semester, rombel: k.rombel,
+    mapel: k.mapel, entri: entri, capDasar: k.cap,
+    capWilayah: k.capWilayah ? k.capWilayah.nilai : undefined
+  }).then(function (j) {
+    btn.disabled = false;
+    if (tanganiKonflik_(j, 'nilai-pesan', function () {
+      muatGrid().then(function (ok) { if (ok) renderNilai(); });
+    })) return false;
+    if (!j.ok) { pesan('nilai-pesan', j.error, false); return false; }
+    hapusDraf('nilai');
+    // Muat ulang dari server (bukti baca-balik, pola klien lama).
+    return muatGrid().then(function (ok) {
+      if (ok) renderNilai();
+      popupTersimpan();
+      return true;
+    });
+  });
+}
+$('btn-simpan-nilai').addEventListener('click', simpanNilai_);
+
+// ---------- deskripsi capaian (rentang) ----------
+function renderDeskripsi() {
+  var k = S.kelas;
+  $('desk-tags').innerHTML = tagsHtml(k.semester, k.rombel, k.mapel);
+  pesan('deskripsi-pesan', '', false);
+  $('deskripsi-grid').innerHTML = '';
+  (k.rentang || []).forEach(function (r) {
+    tambahEditorRentang_(r.dari, r.sampai, r.deskripsi);
+  });
+  if (!(k.rentang || []).length) tambahEditorRentang_('', '', '');
+  segarkanPratinjau_();
+  tetapkanDasar('deskripsi');
+  cekDraf('deskripsi');
+}
+function tambahEditorRentang_(dari, sampai, deskripsi) {
+  var wadah = $('deskripsi-grid');
+  var idx = wadah.children.length + 1;
+  var div = document.createElement('div');
+  div.className = 'kartu kartu-rentang';
+  div.innerHTML =
+    '<div class="kepala-rentang"><h3>Range ke-' + idx + '</h3>' +
+    '<button class="btn-silang" type="button" aria-label="Hapus range">&times;</button></div>' +
+    '<div class="rentang-baris"><input type="number" min="0" max="100" ' +
+    'inputmode="numeric" class="rg-dari" value="' + esc(dari) + '">' +
+    '<span class="rentang-garis">—</span>' +
+    '<input type="number" min="0" max="100" inputmode="numeric" ' +
+    'class="rg-sampai" value="' + esc(sampai) + '"></div>' +
+    '<label class="lbl" style="margin-top:12px">Deskripsi Capaian</label>' +
+    '<textarea class="catatan rg-teks">' + esc(deskripsi) + '</textarea>';
+  wadah.appendChild(div);
+  div.querySelector('.btn-silang').addEventListener('click', function () {
+    div.remove();
+    nomorUlangRentang_();
+    segarkanPratinjau_();
+    tulisDraf('deskripsi');
+  });
+  div.querySelectorAll('input, textarea').forEach(function (el) {
+    el.addEventListener('input', function () {
+      segarkanPratinjau_();
+      tulisDraf('deskripsi');
+    });
+  });
+}
+function nomorUlangRentang_() {
+  document.querySelectorAll('#deskripsi-grid .kartu-rentang h3')
+    .forEach(function (h, i) { h.textContent = 'Range ke-' + (i + 1); });
+}
+function kumpulkanRentang_() {
+  var out = [];
+  document.querySelectorAll('#deskripsi-grid .kartu-rentang')
+    .forEach(function (kartu) {
+      out.push({
+        dari: kartu.querySelector('.rg-dari').value,
+        sampai: kartu.querySelector('.rg-sampai').value,
+        deskripsi: kartu.querySelector('.rg-teks').value
+      });
+    });
+  return out;
+}
+function segarkanPratinjau_() {
+  var daftar = kumpulkanRentang_();
+  if (!daftar.length) {
+    $('pratinjau-rentang').textContent = '—';
+    $('pratinjau-teks').textContent =
+      'Deskripsi akan tampil di sini mengikuti rentang pertama.';
+    return;
+  }
+  var r = daftar[0];
+  $('pratinjau-rentang').textContent =
+    (r.dari === '' ? '…' : r.dari) + ' — ' + (r.sampai === '' ? '…' : r.sampai);
+  $('pratinjau-teks').textContent = r.deskripsi ||
+    'Deskripsi akan tampil di sini mengikuti rentang pertama.';
+}
+$('btn-rentang-tambah').addEventListener('click', function () {
+  var daftar = kumpulkanRentang_();
+  var terakhir = daftar[daftar.length - 1];
+  var dari = '';
+  if (terakhir && terakhir.sampai !== '' &&
+      isFinite(Number(terakhir.sampai)) && Number(terakhir.sampai) < 100) {
+    dari = Number(terakhir.sampai) + 1;
+  }
+  tambahEditorRentang_(dari, '', '');
+  tulisDraf('deskripsi');
+});
+function simpanRentang_() {
+  var k = S.kelas;
+  var mentah = kumpulkanRentang_();
+  var rentang = mentah.map(function (r) {
+    return {
+      dari: r.dari === '' ? '' : Number(r.dari),
+      sampai: r.sampai === '' ? '' : Number(r.sampai),
+      deskripsi: r.deskripsi
+    };
+  });
+  var btn = $('btn-rentang-simpan');
+  btn.disabled = true;
+  return apiPost({
+    aksi: 'simpanRentang', semester: k.semester, rombel: k.rombel,
+    mapel: k.mapel, rentang: rentang, capDasar: k.cap,
+    capWilayah: k.capWilayah ? k.capWilayah.rentang : undefined
+  }).then(function (j) {
+    btn.disabled = false;
+    if (tanganiKonflik_(j, 'deskripsi-pesan', function () {
+      muatGrid().then(function (ok) { if (ok) renderDeskripsi(); });
+    })) return false;
+    if (!j.ok) { pesan('deskripsi-pesan', j.error, false); return false; }
+    k.cap = j.data.cap;
+    k.capWilayah = j.data.capWilayah;
+    k.rentang = rentang.map(function (r) {
+      return { mapel: k.mapel, dari: r.dari, sampai: r.sampai,
+               deskripsi: r.deskripsi };
+    });
+    tandaiTersimpan('deskripsi');
+    pesan('deskripsi-pesan', j.data.pesan || 'Deskripsi capaian tersimpan.', true);
+    popupTersimpan();
+    return true;
+  });
+}
+$('btn-rentang-simpan').addEventListener('click', simpanRentang_);
+</script>
+<script>
+// ---------- wali kelas: daftar & hub rombel ----------
+function renderWaliDaftar() {
+  var daftar = (S.konteks && S.konteks.rombelSaya) || [];
+  $('penanda-wali').textContent = 'Dimuat ' + jamSekarang();
+  $('wali-daftar').innerHTML = daftar.map(function (r) {
+    return '<button class="item" type="button" data-rombel="' +
+      esc(r.rombel) + '"><span class="isi"><b>' + esc(r.rombel) +
+      '</b><small>Wali: ' + esc(r.wali || '—') + ' • ' + esc(r.murid) +
+      ' murid</small></span>' +
+      '<span class="msr k22 panah">chevron_right</span></button>';
+  }).join('') || '<div class="kartu">Anda tidak tercatat sebagai wali kelas rombel mana pun.</div>';
+  document.querySelectorAll('#wali-daftar .item').forEach(function (b) {
+    b.addEventListener('click', function () {
+      bukaRombel(b.getAttribute('data-rombel'));
+    });
+  });
+}
+$('btn-muatulang-wali').addEventListener('click', function () {
+  muatKonteks(S.semester).then(function () { renderWaliDaftar(); });
+});
+function muatWali() {
+  var w = S.wali;
+  return apiGet('muatWali', {
+    semester: w.semester, rombel: w.rombel
+  }).then(function (j) {
+    if (!j.ok) {
+      if (!j.sesiBerakhir) pesan('wali-pesan', j.error, false);
+      return false;
+    }
+    S.wali = j.data;
+    return true;
+  });
+}
+function bukaRombel(rombel) {
+  S.wali = { semester: S.semester, rombel: rombel };
+  pergi('v-rombel', function () {
+    muatWali().then(function (ok) {
+      if (ok) { renderRombel(); tampil('v-rombel'); }
+      else tampil('v-wali');
+    });
+  });
+}
+function renderRombel() {
+  var w = S.wali;
+  $('rombel-tags').innerHTML = tagsHtml(w.semester, w.rombel);
+  $('rombel-peringatan').innerHTML = peringatanHtml(w.peringatan);
+  $('rombel-judul').textContent = w.rombel;
+  $('rombel-wali').textContent = w.wali ?
+    'Wali kelas: ' + w.wali : '';
+  segmenAtur('segmen-rombel', w.semester);
+  pesan('rombel-pesan', '', false);
+}
+document.querySelectorAll('#v-rombel [data-seksi]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var seksi = b.getAttribute('data-seksi');
+    if (seksi === 'akademik') bukaCatatan('AKADEMIK');
+    else if (seksi === 'karakter') bukaCatatan('KARAKTER');
+    else if (seksi === 'deskkarakter') bukaDeskKarakter();
+    else if (seksi === 'absen') bukaAbsen();
+    else if (seksi === 'ekstra') bukaEkstra();
+  });
+});
+$('btn-ke-statistik').addEventListener('click', function () {
+  pergi('v-statistik', function () { renderStatistik(); tampil('v-statistik'); });
+});
+
+// ---------- statistik ----------
+function batangHtml(nama, persen) {
+  var p = (persen === null || persen === undefined) ? 0 : persen;
+  return '<div class="kemajuan"><div class="kemajuan-kepala">' +
+    '<span class="nama">' + esc(nama) + '</span>' +
+    '<span class="persen">' + esc(p) + '%</span></div>' +
+    '<div class="batang"><i style="width:' + esc(p) + '%"></i></div></div>';
+}
+function renderStatistik() {
+  var w = S.wali, st = w.statistik || {};
+  $('statistik-tags').innerHTML = tagsHtml(w.semester, w.rombel);
+  $('statistik-sub').textContent = w.rombel;
+  var h = '<div class="kartu">' +
+    batangHtml('Kelengkapan Nilai', st.persenNilai) +
+    batangHtml('Ekstrakurikuler', st.persenEkstra) +
+    batangHtml('Catatan Wali Kelas', st.persenCatatan) + '</div>';
+  h += '<div class="kartu"><div class="label-seksi">Ketidakhadiran</div>' +
+    '<div class="stat">' +
+    '<div class="kotak"><span>Sakit</span><b>' + esc(st.s || 0) + '</b></div>' +
+    '<div class="kotak"><span>Izin</span><b>' + esc(st.i || 0) + '</b></div>' +
+    '<div class="kotak"><span>Tanpa Ket.</span><b>' + esc(st.a || 0) + '</b></div>' +
+    '</div></div>';
+  if (st.rataKelas !== null && st.rataKelas !== undefined) {
+    h += '<div class="rata-rata">Rata-rata kelas: ' + esc(st.rataKelas) + '</div>';
+  }
+  if (st.lengkap) {
+    h += '<div class="pesan sukses" style="display:block">Semua nilai dan catatan rombel ini sudah lengkap.</div>';
+  }
+  if ((st.peringkat || []).length) {
+    h += '<div class="kartu"><div class="label-seksi">Peringkat Kelas (10 teratas)</div>' +
+      st.peringkat.map(function (p) {
+        var kelas = p.peringkat <= 3 ? ' t' + p.peringkat : '';
+        return '<div class="peringkat-baris' + kelas + '">' +
+          '<span class="kiri"><span class="lencana-peringkat">' +
+          esc(p.peringkat) + '</span><span class="nama-tampil">' +
+          esc(p.nama) + '</span></span>' +
+          '<span class="skor">' + esc(p.rata) +
+          ' <span class="ket-kecil">(' + esc(p.n) + ' mapel)</span></span></div>';
+      }).join('') + '</div>';
+  }
+  $('statistik-isi').innerHTML = h;
+}
+
+// ---------- catatan (akademik / karakter) ----------
+function bukaCatatan(jenis) {
+  S.catatanJenis = jenis;
+  pergi('v-catatan', function () { renderCatatan(); tampil('v-catatan'); });
+}
+function renderCatatan() {
+  var w = S.wali, jenis = S.catatanJenis;
+  var akademik = jenis === 'AKADEMIK';
+  $('catatan-judul').textContent = akademik ?
+    'Input Catatan Akademik' : 'Input Catatan Perkembangan Karakter';
+  pesan('catatan-pesan', '', false);
+  var template = (akademik ? w.templateAkademik : w.templateKarakter) || [];
+  var opsi = '<option value="">— Pilih template —</option>' +
+    template.map(function (t) {
+      return '<option value="' + esc(t) + '">' + esc(t) + '</option>';
+    }).join('');
+  $('catatan-daftar').innerHTML = w.murid.map(function (m) {
+    var isi = akademik ? m.akademik : m.catatanKarakter;
+    return '<div class="kartu kartu-murid"><b class="nama">' +
+      '<span class="nama-tampil">' + esc(m.nama) + '</span></b>' +
+      '<div class="rekap-kecil">Ketidakhadiran: S ' + esc(m.rekap.S) +
+      ' • I ' + esc(m.rekap.I) + ' • A ' + esc(m.rekap.A) + '</div>' +
+      '<select class="masukan tpl" data-nis="' + esc(m.nis) + '">' +
+      opsi + '</select>' +
+      '<textarea class="catatan isi" data-nis="' + esc(m.nis) +
+      '" placeholder="Tulis catatan…">' + esc(isi || '') +
+      '</textarea></div>';
+  }).join('');
+  document.querySelectorAll('#catatan-daftar select.tpl').forEach(function (sel) {
+    sel.addEventListener('change', function () {
+      if (!sel.value) return;
+      var ta = document.querySelector(
+        '#catatan-daftar textarea.isi[data-nis="' + sel.dataset.nis + '"]');
+      if (ta) { ta.value = sel.value; tulisDraf('catatan'); }
+      sel.value = '';
+    });
+  });
+  document.querySelectorAll('#catatan-daftar textarea.isi').forEach(function (ta) {
+    ta.addEventListener('input', function () { tulisDraf('catatan'); });
+  });
+  tetapkanDasar('catatan');
+  cekDraf('catatan');
+}
+function kumpulkanCatatan_() {
+  var entri = [];
+  document.querySelectorAll('#catatan-daftar textarea.isi').forEach(function (ta) {
+    entri.push({ nis: ta.dataset.nis, isi: ta.value });
+  });
+  return JSON.stringify(entri);
+}
+function simpanCatatan_() {
+  var w = S.wali, jenis = S.catatanJenis;
+  var entri = JSON.parse(kumpulkanCatatan_());
+  var btn = $('btn-catatan-simpan');
+  btn.disabled = true;
+  return apiPost({
+    aksi: 'simpanWali', jenis: 'catatan', jenisCatatan: jenis,
+    semester: w.semester, rombel: w.rombel, entri: entri,
+    capDasar: w.cap,
+    capWilayah: jenis === 'AKADEMIK' ? w.capWilayah.catatanAkademik :
+      (jenis === 'KARAKTER' ? w.capWilayah.catatanKarakter :
+        w.capWilayah.deskKarakter)
+  }).then(function (j) {
+    btn.disabled = false;
+    if (tanganiKonflik_(j, 'catatan-pesan', function () {
+      muatWali().then(function (ok) { if (ok) renderCatatan(); });
+    })) return false;
+    if (!j.ok) { pesan('catatan-pesan', j.error, false); return false; }
+    hapusDraf('catatan');
+    return muatWali().then(function (ok) {
+      if (ok) renderCatatan();
+      popupTersimpan();
+      return true;
+    });
+  });
+}
+$('btn-catatan-simpan').addEventListener('click', simpanCatatan_);
+
+// ---------- deskripsi karakter ----------
+function bukaDeskKarakter() {
+  pergi('v-deskkarakter', function () {
+    renderDeskKarakter(); tampil('v-deskkarakter');
+  });
+}
+function renderDeskKarakter() {
+  var w = S.wali;
+  var opsi = '<option value="">— Belum dipilih —</option>' +
+    (w.nilaiUtama || []).map(function (n, i) {
+      return '<option value="' + (i + 1) + '">' + esc(n) +
+        ' (perlu ditingkatkan)</option>';
+    }).join('') +
+    '<option value="6">Sudah baik pada kelima nilai utama</option>';
+  $('deskkarakter-daftar').innerHTML = w.murid.map(function (m) {
+    return '<div class="kartu kartu-murid"><b class="nama">' +
+      '<span class="nama-tampil">' + esc(m.nama) + '</span></b>' +
+      '<select class="masukan dk" data-nis="' + esc(m.nis) + '">' +
+      opsi + '</select></div>';
+  }).join('');
+  w.murid.forEach(function (m) {
+    if (m.deskKarakter) {
+      var sel = document.querySelector(
+        '#deskkarakter-daftar .dk[data-nis="' + m.nis + '"]');
+      if (sel) sel.value = m.deskKarakter;
+    }
+  });
+  document.querySelectorAll('#deskkarakter-daftar .dk').forEach(function (sel) {
+    sel.addEventListener('change', function () { tulisDraf('deskkarakter'); });
+  });
+  pesan('deskkarakter-pesan', '', false);
+  tetapkanDasar('deskkarakter');
+  cekDraf('deskkarakter');
+}
+function kumpulkanDesk_() {
+  var entri = [];
+  document.querySelectorAll('#deskkarakter-daftar .dk').forEach(function (sel) {
+    entri.push({ nis: sel.dataset.nis, isi: sel.value });
+  });
+  return JSON.stringify(entri);
+}
+function simpanDesk_() {
+  var w = S.wali;
+  var btn = $('btn-deskkarakter-simpan');
+  btn.disabled = true;
+  return apiPost({
+    aksi: 'simpanWali', jenis: 'catatan', jenisCatatan: 'DESK_KARAKTER',
+    semester: w.semester, rombel: w.rombel,
+    entri: JSON.parse(kumpulkanDesk_()), capDasar: w.cap,
+    capWilayah: w.capWilayah ? w.capWilayah.deskKarakter : undefined
+  }).then(function (j) {
+    btn.disabled = false;
+    if (tanganiKonflik_(j, 'deskkarakter-pesan', function () {
+      muatWali().then(function (ok) { if (ok) renderDeskKarakter(); });
+    })) return false;
+    if (!j.ok) { pesan('deskkarakter-pesan', j.error, false); return false; }
+    hapusDraf('deskkarakter');
+    return muatWali().then(function (ok) {
+      if (ok) renderDeskKarakter();
+      popupTersimpan();
+      return true;
+    });
+  });
+}
+$('btn-deskkarakter-simpan').addEventListener('click', simpanDesk_);
+
+// ---------- ketidakhadiran ----------
+function bukaAbsen() {
+  var w = S.wali;
+  S.absenEdits = (w.absenEntri || []).map(function (e) {
+    return { nis: e.nis, nama: e.nama, tanggal: e.tanggal,
+             ket: e.ket, idSurat: e.idSurat || '' };
+  });
+  pergi('v-absen', function () { renderAbsen(true); tampil('v-absen'); });
+}
+function renderAbsen(segar) {
+  var w = S.wali;
+  $('absen-tags').innerHTML = tagsHtml(w.semester, w.rombel);
+  pesan('absen-pesan', '', false);
+  $('absen-murid').innerHTML = w.murid.map(function (m) {
+    return '<option value="' + esc(m.nis) + '">' + esc(m.nama) + '</option>';
+  }).join('');
+  var urut = S.absenEdits.slice().sort(function (a, b) {
+    return a.tanggal < b.tanggal ? -1 : (a.tanggal > b.tanggal ? 1 :
+      (a.nama < b.nama ? -1 : 1));
+  });
+  $('absen-baris').innerHTML = urut.map(function (e) {
+    var idx = S.absenEdits.indexOf(e);
+    return '<div class="baris-absen"><div class="tumbuh">' +
+      '<span class="nama-absen">' + esc(e.nama) + '</span>' +
+      (e.idSurat ? '<span class="lencana-surat"><span class="msr k16">attach_file</span>Surat terlampir</span>' : '') +
+      '<div class="kontrol">' +
+      '<input type="date" class="ab-tanggal" data-idx="' + idx + '" value="' + esc(e.tanggal) + '">' +
+      '<select class="ab-ket" data-idx="' + idx + '">' +
+      ['S', 'I', 'TK'].map(function (k) {
+        return '<option value="' + k + '"' +
+          (e.ket === k ? ' selected' : '') + '>' + k + '</option>';
+      }).join('') + '</select></div></div>' +
+      '<button class="btn-silang ab-hapus" type="button" data-idx="' +
+      idx + '" aria-label="Hapus entri">&times;</button></div>';
+  }).join('') || '<div style="padding:16px" class="ket-kecil">Belum ada entri ketidakhadiran.</div>';
+  document.querySelectorAll('.ab-tanggal').forEach(function (inp) {
+    inp.addEventListener('change', function () {
+      S.absenEdits[Number(inp.dataset.idx)].tanggal = inp.value;
+      tulisDraf('absen');
+    });
+  });
+  document.querySelectorAll('.ab-ket').forEach(function (sel) {
+    sel.addEventListener('change', function () {
+      S.absenEdits[Number(sel.dataset.idx)].ket = sel.value;
+      renderRekapAbsen_();
+      tulisDraf('absen');
+    });
+  });
+  document.querySelectorAll('.ab-hapus').forEach(function (b) {
+    b.addEventListener('click', function () {
+      S.absenEdits.splice(Number(b.dataset.idx), 1);
+      renderAbsen(false);
+      tetapkanUlangAbsen_();
+    });
+  });
+  renderRekapAbsen_();
+  if (segar) {
+    tetapkanDasar('absen');
+    cekDraf('absen');
+  }
+}
+function tetapkanUlangAbsen_() {
+  // Sesudah hapus/tambah, garis dasar TIDAK digeser: daftar kerja
+  // memang berbeda dari muatan server, itu inti status kotor.
+  statusSegar('absen');
+  tulisDraf('absen');
+}
+function renderRekapAbsen_() {
+  var rekap = {}, tot = { S: 0, I: 0, A: 0 };
+  S.absenEdits.forEach(function (e) {
+    if (!rekap[e.nis]) rekap[e.nis] = { nama: e.nama, S: 0, I: 0, A: 0 };
+    if (e.ket === 'S') { rekap[e.nis].S++; tot.S++; }
+    else if (e.ket === 'I') { rekap[e.nis].I++; tot.I++; }
+    else { rekap[e.nis].A++; tot.A++; }
+  });
+  $('absen-total').textContent = 'Total ' + S.absenEdits.length +
+    ' entri • S ' + tot.S + ' • I ' + tot.I + ' • TK ' + tot.A;
+  var kunci = Object.keys(rekap).sort(function (a, b) {
+    return rekap[a].nama < rekap[b].nama ? -1 : 1;
+  });
+  $('absen-rekap').innerHTML = kunci.length ?
+    '<table><tr><th>Nama</th><th>S</th><th>I</th><th>A</th></tr>' +
+    kunci.map(function (nis) {
+      var r = rekap[nis];
+      return '<tr><td>' + esc(r.nama) + '</td><td>' + r.S +
+        '</td><td>' + r.I + '</td><td>' + r.A + '</td></tr>';
+    }).join('') + '</table>' : '';
+}
+$('btn-absen-tambah').addEventListener('click', function () {
+  var nis = $('absen-murid').value;
+  var tanggal = $('absen-tanggal').value;
+  var ket = $('absen-ket').value;
+  if (!nis || !tanggal) {
+    pesan('absen-pesan', 'Pilih murid dan tanggal dulu.', false);
+    return;
+  }
+  var ganda = S.absenEdits.some(function (e) {
+    return e.nis === nis && e.tanggal === tanggal;
+  });
+  if (ganda) {
+    pesan('absen-pesan', 'Murid ini sudah punya entri pada tanggal itu — satu keterangan per tanggal.', false);
+    return;
+  }
+  var m = (S.wali.murid || []).filter(function (x) { return x.nis === nis; })[0];
+  S.absenEdits.push({ nis: nis, nama: m ? m.nama : nis,
+    tanggal: tanggal, ket: ket, idSurat: '' });
+  renderAbsen(false);
+  tetapkanUlangAbsen_();
+});
+function kumpulkanAbsen_() {
+  return JSON.stringify(S.absenEdits.map(function (e) {
+    return { nis: e.nis, tanggal: e.tanggal, ket: e.ket, idSurat: e.idSurat };
+  }));
+}
+function simpanAbsen_() {
+  var w = S.wali;
+  var btn = $('btn-absen-simpan');
+  btn.disabled = true;
+  return apiPost({
+    aksi: 'simpanWali', jenis: 'absen', semester: w.semester,
+    rombel: w.rombel, entri: JSON.parse(kumpulkanAbsen_()),
+    capDasar: w.cap,
+    capWilayah: w.capWilayah ? w.capWilayah.absen : undefined
+  }).then(function (j) {
+    btn.disabled = false;
+    if (tanganiKonflik_(j, 'absen-pesan', function () {
+      muatWali().then(function (ok) { if (ok) bukaAbsenSegar_(); });
+    })) return false;
+    if (!j.ok) { pesan('absen-pesan', j.error, false); return false; }
+    hapusDraf('absen');
+    return muatWali().then(function (ok) {
+      if (ok) bukaAbsenSegar_();
+      popupTersimpan();
+      return true;
+    });
+  });
+}
+function bukaAbsenSegar_() {
+  var w = S.wali;
+  S.absenEdits = (w.absenEntri || []).map(function (e) {
+    return { nis: e.nis, nama: e.nama, tanggal: e.tanggal,
+             ket: e.ket, idSurat: e.idSurat || '' };
+  });
+  renderAbsen(true);
+}
+$('btn-absen-simpan').addEventListener('click', simpanAbsen_);
+
+// ---------- ekstrakurikuler ----------
+function bukaEkstra() {
+  // Selalu muat ulang: daftar ekstra diedit langsung pada S.wali,
+  // jadi salinan segar dari server menjaga garis dasar tetap jujur.
+  pergi('v-ekstra', function () {
+    muatWali().then(function (ok) {
+      if (ok) renderEkstra();
+      tampil('v-ekstra');
+    });
+  });
+}
+function renderEkstra() {
+  var w = S.wali;
+  $('ekstra-tags').innerHTML = tagsHtml(w.semester, w.rombel);
+  $('ekstra-meta').textContent = w.murid.length + ' murid';
+  pesan('ekstra-pesan', '', false);
+  renderEkstraDaftar_();
+  renderEkstraNilai_();
+  tetapkanDasar('ekstra');
+  cekDraf('ekstra');
+}
+function renderEkstraDaftar_() {
+  var w = S.wali;
+  $('ekstra-daftar-grid').innerHTML =
+    (w.ekstraDaftar || []).map(function (d, i) {
+      return '<div class="ekstra-baris">' +
+        '<input class="masukan kode ed-kode" data-i="' + i +
+        '" value="' + esc(d.kode) + '" placeholder="Kode" ' +
+        'style="text-transform:uppercase">' +
+        '<input class="masukan ed-nama" data-i="' + i +
+        '" value="' + esc(d.nama) + '" placeholder="Nama ekstra">' +
+        '<button class="btn-silang ed-hapus" type="button" data-i="' +
+        i + '" aria-label="Hapus ekstra">&times;</button></div>';
+    }).join('') || '<div class="ket-kecil">Belum ada ekstra. Tambahkan lewat tombol di bawah.</div>';
+  document.querySelectorAll('.ed-hapus').forEach(function (b) {
+    b.addEventListener('click', function () {
+      S.wali.ekstraDaftar.splice(Number(b.dataset.i), 1);
+      renderEkstraDaftar_();
+      renderEkstraNilai_();
+      tulisDraf('ekstra');
+    });
+  });
+  document.querySelectorAll('.ed-kode, .ed-nama').forEach(function (inp) {
+    inp.addEventListener('input', function () {
+      var d = S.wali.ekstraDaftar[Number(inp.dataset.i)];
+      if (inp.classList.contains('ed-kode')) d.kode = inp.value;
+      else d.nama = inp.value;
+      renderEkstraNilai_();
+      tulisDraf('ekstra');
+    });
+  });
+}
+$('btn-ekstra-tambah').addEventListener('click', function () {
+  S.wali.ekstraDaftar.push({ kode: '', nama: '' });
+  renderEkstraDaftar_();
+  tulisDraf('ekstra');
+});
+function renderEkstraNilai_() {
+  var w = S.wali;
+  var daftar = w.ekstraDaftar || [];
+  var tabel = $('ekstra-nilai-tabel');
+  // Amankan nilai yang sedang diedit di DOM sebelum tabel dibangun
+  // ulang (daftar ekstra berubah saat guru mengetik di bagian atas).
+  var domNilai = {};
+  document.querySelectorAll('#ekstra-nilai-tabel input.en')
+    .forEach(function (inp) {
+      domNilai[inp.dataset.nis + '|' + inp.dataset.kode] = inp.value;
+    });
+  if (!daftar.length) {
+    tabel.innerHTML = '<tbody><tr><td class="ket-kecil" ' +
+      'style="text-align:left">Nilai ekstra tampil sesudah daftar ekstra terisi.</td></tr></tbody>';
+    return;
+  }
+  var kepala = '<thead><tr><th class="lengket-no" style="width:40px">No</th>' +
+    '<th class="nama-kolom lengket-nama">Nama</th>' +
+    daftar.map(function (d) {
+      return '<th>' + esc(d.kode || '?') + '<br><span style="font-weight:400">' +
+        esc(d.nama || '') + '</span></th>';
+    }).join('') + '</tr></thead>';
+  var badan = '<tbody>' + w.murid.map(function (m, i) {
+    return '<tr><td class="lengket-no">' + (i + 1) + '</td>' +
+      '<td class="nama-kolom lengket-nama">' + esc(m.nama) + '</td>' +
+      daftar.map(function (d) {
+        var kunciDom = m.nis + '|' + d.kode;
+        var v = (kunciDom in domNilai) ? domNilai[kunciDom] :
+          (m.ekstraNilai || {})[d.kode];
+        return '<td><input class="en" type="text" inputmode="decimal" ' +
+          'data-nis="' + esc(m.nis) + '" data-kode="' + esc(d.kode) +
+          '" value="' + esc(v === null || v === undefined ? '' : v) +
+          '"></td>';
+      }).join('') + '</tr>';
+  }).join('') + '</tbody>';
+  tabel.innerHTML = kepala + badan;
+  document.querySelectorAll('#ekstra-nilai-tabel input.en').forEach(function (inp) {
+    inp.addEventListener('input', function () { tulisDraf('ekstra'); });
+  });
+}
+function kumpulkanEkstra_() {
+  var nilai = [];
+  document.querySelectorAll('#ekstra-nilai-tabel input.en').forEach(function (inp) {
+    nilai.push({ nis: inp.dataset.nis, kode: inp.dataset.kode, nilai: inp.value });
+  });
+  return JSON.stringify({
+    daftar: (S.wali.ekstraDaftar || []).map(function (d) {
+      return { kode: d.kode, nama: d.nama };
+    }),
+    nilai: nilai
+  });
+}
+function simpanEkstraDaftar_() {
+  var w = S.wali;
+  var daftar = (w.ekstraDaftar || []).map(function (d) {
+    return { kode: String(d.kode || '').trim(), nama: String(d.nama || '').trim() };
+  });
+  var btn = $('btn-ekstra-daftar-simpan');
+  btn.disabled = true;
+  return apiPost({
+    aksi: 'simpanWali', jenis: 'ekstraDaftar', semester: w.semester,
+    rombel: w.rombel, daftar: daftar, capDasar: w.cap,
+    capWilayah: w.capWilayah ? w.capWilayah.ekstraDaftar : undefined
+  }).then(function (j) {
+    btn.disabled = false;
+    if (tanganiKonflik_(j, 'ekstra-pesan', function () {
+      muatWali().then(function (ok) { if (ok) renderEkstra(); });
+    })) return false;
+    if (!j.ok) { pesan('ekstra-pesan', j.error, false); return false; }
+    return muatWali().then(function (ok) {
+      if (ok) renderEkstra();
+      tandaiTersimpan('ekstra');
+      pesan('ekstra-pesan', j.data.pesan || 'Daftar ekstra tersimpan.', true);
+      return true;
+    });
+  });
+}
+$('btn-ekstra-daftar-simpan').addEventListener('click', simpanEkstraDaftar_);
+function simpanEkstraNilai_() {
+  var w = S.wali;
+  var entri = [], salah = null;
+  document.querySelectorAll('#ekstra-nilai-tabel input.en').forEach(function (inp) {
+    var v = inp.value.trim();
+    if (v !== '') {
+      var n = Number(v.replace(',', '.'));
+      if (!isFinite(n) || n < 0 || n > 100) salah = v;
+    }
+    entri.push({ nis: inp.dataset.nis, kode: inp.dataset.kode, nilai: v });
+  });
+  if (salah) {
+    pesan('ekstra-pesan', 'Nilai ekstra harus 0–100. Perbaiki dulu — tidak ada yang disimpan.', false);
+    return Promise.resolve(false);
+  }
+  var btn = $('btn-ekstra-nilai-simpan');
+  btn.disabled = true;
+  return apiPost({
+    aksi: 'simpanWali', jenis: 'ekstraNilai', semester: w.semester,
+    rombel: w.rombel, entri: entri, capDasar: w.cap,
+    capWilayah: w.capWilayah ? w.capWilayah.ekstraNilai : undefined
+  }).then(function (j) {
+    btn.disabled = false;
+    if (tanganiKonflik_(j, 'ekstra-pesan', function () {
+      muatWali().then(function (ok) { if (ok) renderEkstra(); });
+    })) return false;
+    if (!j.ok) { pesan('ekstra-pesan', j.error, false); return false; }
+    hapusDraf('ekstra');
+    return muatWali().then(function (ok) {
+      if (ok) renderEkstra();
+      popupTersimpan();
+      return true;
+    });
+  });
+}
+$('btn-ekstra-nilai-simpan').addEventListener('click', simpanEkstraNilai_);
+
+// ---------- leger ----------
+function muatLeger() {
+  return apiGet('muatLeger', { semester: S.semester }).then(function (j) {
+    if (!j.ok) {
+      if (!j.sesiBerakhir) pesan('leger-pesan', j.error, false);
+      return;
+    }
+    $('kepala-folder').textContent = j.data.folderAktif || '—';
+    $('penanda-leger').textContent = 'Dimuat ' + jamSekarang();
+    $('leger-daftar').innerHTML = (j.data.daftar || []).map(function (r) {
+      if (r.gagal) {
+        return '<div class="btn-leger mati"><b>' + esc(r.rombel) +
+          '</b><span class="persen">' + esc(r.alasan || '') +
+          '</span><span class="titik merah"></span></div>';
+      }
+      return '<div class="btn-leger"><b>' + esc(r.rombel) +
+        '</b><span class="persen">Nilai ' + esc(r.persenNilai) +
+        '% • Catatan ' + esc(r.persenCatatan) + '% • ' +
+        esc(r.murid) + ' murid</span>' +
+        '<span class="titik ' + (r.lengkap ? 'hijau' : 'merah') +
+        '"></span></div>';
+    }).join('') || '<div class="kartu">Tidak ada rombel yang dapat Anda lihat.</div>';
+  });
+}
+$('btn-muatulang-leger').addEventListener('click', muatLeger);
+
+// ---------- pendaftaran konteks edit ----------
+daftarEdit('kktp', {
+  laman: 'v-kelas', label: 'KKTP',
+  kunciKonteks: function () {
+    var k = S.kelas;
+    return k.semester + '|' + k.rombel + '|' + k.mapel;
+  },
+  kumpulkan: function () { return $('in-kktp').value; },
+  terapkan: function (mentah) { $('in-kktp').value = mentah; },
+  simpan: simpanKktp_
+});
+daftarEdit('nilai', {
+  laman: 'v-nilai', label: 'nilai',
+  kunciKonteks: function () {
+    var k = S.kelas;
+    return k.semester + '|' + k.rombel + '|' + k.mapel;
+  },
+  kumpulkan: kumpulkanNilai_,
+  terapkan: function (mentah) {
+    JSON.parse(mentah).forEach(function (e) {
+      var inp = document.querySelector(
+        '#kelas-grid input.nilai[data-nis="' + e.nis + '"]');
+      if (inp) {
+        inp.value = e.nilai;
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    });
+  },
+  simpan: simpanNilai_
+});
+daftarEdit('deskripsi', {
+  laman: 'v-deskripsi', label: 'deskripsi capaian',
+  kunciKonteks: function () {
+    var k = S.kelas;
+    return k.semester + '|' + k.rombel + '|' + k.mapel;
+  },
+  kumpulkan: function () { return JSON.stringify(kumpulkanRentang_()); },
+  terapkan: function (mentah) {
+    $('deskripsi-grid').innerHTML = '';
+    JSON.parse(mentah).forEach(function (r) {
+      tambahEditorRentang_(r.dari, r.sampai, r.deskripsi);
+    });
+    segarkanPratinjau_();
+  },
+  simpan: simpanRentang_
+});
+daftarEdit('catatan', {
+  laman: 'v-catatan', label: 'catatan',
+  kunciKonteks: function () {
+    var w = S.wali;
+    return w.semester + '|' + w.rombel + '|' + S.catatanJenis;
+  },
+  kumpulkan: kumpulkanCatatan_,
+  terapkan: function (mentah) {
+    JSON.parse(mentah).forEach(function (e) {
+      var ta = document.querySelector(
+        '#catatan-daftar textarea.isi[data-nis="' + e.nis + '"]');
+      if (ta) ta.value = e.isi;
+    });
+  },
+  simpan: simpanCatatan_
+});
+daftarEdit('deskkarakter', {
+  laman: 'v-deskkarakter', label: 'deskripsi karakter',
+  kunciKonteks: function () {
+    var w = S.wali;
+    return w.semester + '|' + w.rombel;
+  },
+  kumpulkan: kumpulkanDesk_,
+  terapkan: function (mentah) {
+    JSON.parse(mentah).forEach(function (e) {
+      var sel = document.querySelector(
+        '#deskkarakter-daftar .dk[data-nis="' + e.nis + '"]');
+      if (sel) sel.value = e.isi;
+    });
+  },
+  simpan: simpanDesk_
+});
+daftarEdit('absen', {
+  laman: 'v-absen', label: 'ketidakhadiran',
+  kunciKonteks: function () {
+    var w = S.wali;
+    return w.semester + '|' + w.rombel;
+  },
+  kumpulkan: kumpulkanAbsen_,
+  terapkan: function (mentah) {
+    var petaNama = {};
+    (S.wali.murid || []).forEach(function (m) { petaNama[m.nis] = m.nama; });
+    S.absenEdits = JSON.parse(mentah).map(function (e) {
+      return { nis: e.nis, nama: petaNama[e.nis] || e.nis,
+               tanggal: e.tanggal, ket: e.ket, idSurat: e.idSurat || '' };
+    });
+    renderAbsen();
+  },
+  simpan: simpanAbsen_
+});
+daftarEdit('ekstra', {
+  laman: 'v-ekstra', label: 'ekstrakurikuler',
+  kunciKonteks: function () {
+    var w = S.wali;
+    return w.semester + '|' + w.rombel;
+  },
+  kumpulkan: kumpulkanEkstra_,
+  terapkan: function (mentah) {
+    var d = JSON.parse(mentah);
+    S.wali.ekstraDaftar = d.daftar || [];
+    renderEkstraDaftar_();
+    renderEkstraNilai_();
+    (d.nilai || []).forEach(function (e) {
+      var inp = document.querySelector(
+        '#ekstra-nilai-tabel input.en[data-nis="' + e.nis +
+        '"][data-kode="' + e.kode + '"]');
+      if (inp) inp.value = e.nilai;
+    });
+  },
+  simpan: function () {
+    // Penjaga gabungan: simpan daftar lebih dulu (ia memuat ulang
+    // data wali sehingga capWilayah ekstra nilai ikut segar), lalu
+    // terapkan kembali nilai dari potret sebelum menyimpannya.
+    var potret = JSON.parse(kumpulkanEkstra_());
+    return simpanEkstraDaftar_().then(function (ok) {
+      if (!ok) return false;
+      (potret.nilai || []).forEach(function (e) {
+        var inp = document.querySelector(
+          '#ekstra-nilai-tabel input.en[data-nis="' + e.nis +
+          '"][data-kode="' + e.kode + '"]');
+        if (inp) inp.value = e.nilai;
+      });
+      return simpanEkstraNilai_();
+    });
+  }
+});
+$('in-kktp').addEventListener('input', function () { tulisDraf('kktp'); });
+
+// ---------- navigasi bawah & tombol kembali ----------
+document.querySelectorAll('[data-nav]').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var tujuan = b.getAttribute('data-nav');
+    if (tujuan === 'menu') {
+      pergi('v-menu', function () { tampil('v-menu'); });
+    } else if (tujuan === 'leger') {
+      pergi('v-leger', function () { tampil('v-leger'); muatLeger(); });
+    } else if (tujuan === 'mapel') {
+      pergi('v-mapel', function () { renderMapel(); tampil('v-mapel'); });
+    } else if (tujuan === 'kelas') {
+      pergi('v-kelas', function () { renderKelas(); tampil('v-kelas'); });
+    } else if (tujuan === 'wali') {
+      pergi('v-wali', function () { renderWaliDaftar(); tampil('v-wali'); });
+    } else if (tujuan === 'rombel') {
+      pergi('v-rombel', function () { renderRombel(); tampil('v-rombel'); });
+    }
+  });
+});
+
+// ---------- segmen semester ----------
+segmenIkat('segmen-menu', function () { muatKonteks(S.semester); });
+segmenIkat('segmen-mapel', function () {
+  muatKonteks(S.semester).then(function () { renderMapel(); });
+});
+segmenIkat('segmen-wali', function () { renderWaliDaftar(); });
+segmenIkat('segmen-rombel', function (nilai) {
+  if (!S.wali) return;
+  var rombel = S.wali.rombel;
+  S.wali = { semester: nilai, rombel: rombel };
+  muatWali().then(function (ok) { if (ok) renderRombel(); });
+});
+segmenIkat('segmen-leger', function () { muatLeger(); });
+
+// ---------- jam kepala ----------
+function segarkanJam() {
+  var d = new Date();
+  function p(n) { return (n < 10 ? '0' : '') + n; }
+  $('kepala-jam').textContent = p(d.getHours()) + ':' +
+    p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+setInterval(segarkanJam, 1000);
+segarkanJam();
+
+// ---------- boot ----------
+(function boot() {
+  apiGet('ping').then(function (j) {
+    var el = $('api-status');
+    if (j.ok) {
+      el.textContent = 'Server terhubung • API v' + j.data.versi;
+    } else {
+      el.textContent = 'Server tidak terjangkau — periksa sambungan internet Anda.';
+    }
+  });
+  var token = '';
+  try {
+    token = sessionStorage.getItem(K_TOKEN) || '';
+    var sesiMentah = sessionStorage.getItem(K_SESI);
+    if (sesiMentah) S.sesi = JSON.parse(sesiMentah);
+  } catch (e) {}
+  if (!token) { tampilLogin(''); return; }
+  S.token = token;
+  apiGet('cekSesi').then(function (j) {
+    if (!j.ok) { tampilLogin(''); return; }
+    S.sesi = j.data.sesi;
+    S.semesterAktif = j.data.semesterAktif || 'Gasal';
+    S.semester = S.semesterAktif;
+    simpanSesi_();
+    $('kepala-folder').textContent = j.data.folderAktif || '—';
+    masukMenu();
+  });
+})();
+</script>
+</body>
+</html>
