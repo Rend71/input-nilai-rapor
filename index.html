@@ -1300,9 +1300,14 @@ function esc(s) {
     .replace(/&/g, '&amp;').replace(/</g, '&lt;')
     .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
+// Titipan pesan untuk render berikutnya (perbaikan Menara
+// T-2): lihat pesanReset_ dan tanganiKonflik_.
+var pesanTertunda_ = {};
 function pesan(id, teks, sukses) {
   var el = $(id);
   if (!el) return;
+  // Pesan baru yang ditulis langsung menimpa titipan lama.
+  if (teks) delete pesanTertunda_[id];
   el.textContent = teks || '';
   el.className = 'pesan' + (teks ? (sukses ? ' sukses' : ' galat') : '');
 }
@@ -1311,6 +1316,21 @@ function pesanInfo(id, teks) {
   if (!el) return;
   el.textContent = teks || '';
   el.className = 'pesan' + (teks ? ' info' : '');
+}
+// Reset pesan oleh render (perbaikan Menara T-2): render
+// mereset elemen pesannya di awal, padahal render muat-ulang
+// pasca-konflik justru dipicu oleh pesan konflik itu — tanpa
+// titipan, render menghapus penjelasannya sendiri. Bila ada
+// titipan untuk elemen ini, tulis ulang titipan itu sebagai
+// ganti mengosongkan; titipan terpakai satu kali.
+function pesanReset_(id) {
+  var t = pesanTertunda_[id];
+  if (t) {
+    delete pesanTertunda_[id];
+    pesan(id, t, false);
+  } else {
+    pesan(id, '', false);
+  }
 }
 function jamSekarang() {
   var d = new Date();
@@ -1602,6 +1622,10 @@ function hapusDraf(nama) {
 function cekDraf(nama) {
   var o = editReg[nama];
   if (!o || !o.terapkan) return;
+  // Konteks yang belum pernah dirender tidak punya garis
+  // dasar; jangan tawarkan draf terhadap dasar yang belum ada
+  // (pemeriksaan ulang dari tampil, perbaikan Menara T-1).
+  if (editDasar[nama] === undefined) return;
   var d = bacaDraf_(nama);
   if (!d) return;
   if (d.data === editDasar[nama]) { hapusDraf(nama); return; }
@@ -1643,6 +1667,13 @@ function tampil(id) {
       (tujuan === 'leger' && id === 'v-leger'));
   });
   $('spanduk-draf').classList.add('sembunyi');
+  // Perbaikan Menara T-1: penangan navigasi menjalankan render
+  // (yang di dalamnya cekDraf menampilkan spanduk) SEBELUM
+  // tampil(), jadi baris di atas selalu mengubur spanduk itu.
+  // Periksa lagi draf milik laman tujuan sesudah laman tampil.
+  Object.keys(editReg).forEach(function (nama) {
+    if (editReg[nama].laman === id) cekDraf(nama);
+  });
   window.scrollTo(0, 0);
   jadwalCapSenyap_();
 }
@@ -1711,8 +1742,13 @@ $('tersimpan-ok').addEventListener('click', function () {
 // adanya, muat ulang konteks dari server, beri tahu guru.
 function tanganiKonflik_(json, idPesan, muatUlang) {
   if (!json || !json.konflik) return false;
-  pesan(idPesan, (json.error || 'Data telah berubah.') +
-    ' Data sudah dimuat ulang — periksa kembali sebelum menyimpan.', false);
+  var teks = (json.error || 'Data telah berubah.') +
+    ' Data sudah dimuat ulang — periksa kembali sebelum menyimpan.';
+  pesan(idPesan, teks, false);
+  // Perbaikan Menara T-2: render pada muat ulang di bawah
+  // mereset elemen pesan ini; titipkan teksnya agar
+  // pesanReset_ pada render itu menuliskannya kembali.
+  pesanTertunda_[idPesan] = teks;
   muatUlang();
   return true;
 }
@@ -1914,7 +1950,7 @@ function renderKelas() {
   $('kelas-peringatan').innerHTML = peringatanHtml(k.peringatan);
   $('in-kktp').value = (k.kktp === null || k.kktp === undefined) ? '' : k.kktp;
   $('kktp-bawaan-note').classList.toggle('sembunyi', !k.kktpDariBawaan);
-  pesan('kelas-pesan', '', false);
+  pesanReset_('kelas-pesan');
   tetapkanDasar('kktp');
   cekDraf('kktp');
 }
@@ -1976,7 +2012,7 @@ function renderNilai() {
   $('nilai-tags').innerHTML = tagsHtml(k.semester, k.rombel, k.mapel);
   $('nilai-meta').textContent = k.murid.length + ' murid • KKTP ' +
     (k.kktp === null || k.kktp === undefined ? '—' : k.kktp);
-  pesan('nilai-pesan', '', false);
+  pesanReset_('nilai-pesan');
   $('kelas-grid').innerHTML = k.murid.map(function (m) {
     var v = (m.nilai === null || m.nilai === undefined) ? '' : String(m.nilai);
     var bawah = v !== '' && isFinite(Number(v.replace(',', '.'))) &&
@@ -2063,7 +2099,7 @@ $('btn-simpan-nilai').addEventListener('click', simpanNilai_);
 function renderDeskripsi() {
   var k = S.kelas;
   $('desk-tags').innerHTML = tagsHtml(k.semester, k.rombel, k.mapel);
-  pesan('deskripsi-pesan', '', false);
+  pesanReset_('deskripsi-pesan');
   $('deskripsi-grid').innerHTML = '';
   (k.rentang || []).forEach(function (r) {
     tambahEditorRentang_(r.dari, r.sampai, r.deskripsi);
@@ -2316,7 +2352,7 @@ function renderCatatan() {
   var akademik = jenis === 'AKADEMIK';
   $('catatan-judul').textContent = akademik ?
     'Input Catatan Akademik' : 'Input Catatan Perkembangan Karakter';
-  pesan('catatan-pesan', '', false);
+  pesanReset_('catatan-pesan');
   var template = (akademik ? w.templateAkademik : w.templateKarakter) || [];
   var opsi = '<option value="">— Pilih template —</option>' +
     template.map(function (t, i) {
@@ -2418,7 +2454,7 @@ function renderDeskKarakter() {
   document.querySelectorAll('#deskkarakter-daftar .dk').forEach(function (sel) {
     sel.addEventListener('change', function () { tulisDraf('deskkarakter'); });
   });
-  pesan('deskkarakter-pesan', '', false);
+  pesanReset_('deskkarakter-pesan');
   tetapkanDasar('deskkarakter');
   cekDraf('deskkarakter');
 }
@@ -2469,7 +2505,7 @@ function bukaAbsen() {
 function renderAbsen(segar) {
   var w = S.wali;
   $('absen-tags').innerHTML = tagsHtml(w.semester, w.rombel);
-  pesan('absen-pesan', '', false);
+  pesanReset_('absen-pesan');
   $('absen-murid').innerHTML = w.murid.map(function (m) {
     return '<option value="' + esc(m.nis) + '">' + esc(m.nama) + '</option>';
   }).join('');
@@ -2632,7 +2668,7 @@ function renderEkstra() {
   var w = S.wali;
   $('ekstra-tags').innerHTML = tagsHtml(w.semester, w.rombel);
   $('ekstra-meta').textContent = w.murid.length + ' murid';
-  pesan('ekstra-pesan', '', false);
+  pesanReset_('ekstra-pesan');
   renderEkstraDaftar_();
   renderEkstraNilai_();
   tetapkanDasar('ekstra');
@@ -3407,6 +3443,9 @@ $('absen-surat').addEventListener('change', function () {
       if (!j.ok) {
         if (j.konflik) {
           pesan('absen-pesan', j.error, false);
+          // Pola T-2 yang sama: renderAbsen pada muat ulang
+          // di bawah mereset pesan ini; titipkan teksnya.
+          pesanTertunda_['absen-pesan'] = j.error;
           muatWali().then(function (ok) { if (ok) bukaAbsenSegar_(); });
           return;
         }
