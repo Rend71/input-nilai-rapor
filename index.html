@@ -493,9 +493,102 @@ table.tabel-ekstra input.en{width:64px;height:44px;text-align:center;
 .peringatan{background:#fff8e1;border:1px solid #ffe082;
   color:#6d4c00;border-radius:8px;padding:10px 12px;
   font-size:13px;line-height:18px;margin:0 0 12px}
+/* ---------- loading: putar, overlay, indikator isi ---------- */
+.putar{display:inline-block;border-radius:50%;flex:none;
+  border:3px solid rgba(15,41,66,.18);border-top-color:var(--teal);
+  width:22px;height:22px;animation:putar .7s linear infinite}
+.putar.kecil{width:16px;height:16px;border-width:2px}
+.putar.besar{width:44px;height:44px;border-width:4px}
+@keyframes putar{to{transform:rotate(360deg)}}
+.tombol .putar,.btn-mode .putar{border-color:rgba(255,255,255,.35);
+  border-top-color:#fff}
+.tombol.rangka .putar{border-color:rgba(15,41,66,.18);
+  border-top-color:var(--teal)}
+.tombol.sibuk,.btn-keluar.sibuk{cursor:wait}
+.lapisan-muat{position:fixed;inset:0;z-index:90;
+  background:rgba(11,28,48,.45);display:flex;align-items:center;
+  justify-content:center;padding:16px}
+.muat-kartu{background:#fff;border-radius:12px;padding:24px 28px;
+  display:flex;flex-direction:column;align-items:center;gap:14px;
+  box-shadow:var(--bayangan);max-width:280px;text-align:center}
+.muat-teks{font-size:14px;line-height:20px;font-weight:600;
+  color:var(--primary)}
+.muat-di{display:flex;align-items:center;justify-content:center;
+  gap:10px;padding:28px 16px;color:var(--redup);
+  font-size:14px;line-height:20px;font-weight:600;text-align:center}
+.titik-anim span{animation:kedip 1.4s infinite}
+.titik-anim span:nth-child(2){animation-delay:.2s}
+.titik-anim span:nth-child(3){animation-delay:.4s}
+@keyframes kedip{0%,60%,100%{opacity:.15}30%{opacity:1}}
+.api-status .putar{vertical-align:-3px;margin-right:6px}
 @media (max-width:480px){
   .peran-grid{gap:10px}
   .laman{padding:12px 12px 40px}
+}
+
+/* ===== Port verbatim: latar Login dari Css.html aplikasi GAS lama
+   (blok "latar/kaca-v3", baris 652-712 — dipindahkan utuh,
+   tidak digambar ulang) ===== */
+/* ---------- latar — full background HANYA di Login ----------
+   Arah 4 "Kaca di Atas Bidang Warna" (v0.4.1) + pattern
+   geometri objek sekolah (v0.4.1), direvisi v0.4.3 (perintah
+   Om 4 Des 2026, 11.16): (1) lapisan pattern Login DIPUTAR
+   33° searah jarum jam sebagai bidang utuh yang diperbesar
+   (#v-login::before, inset:-100%, dipangkas overflow:hidden
+   pada #v-login) — yang berputar adalah bidangnya, isi ubin
+   tidak berubah, jadi pola tetap mulus tanpa jahitan dan
+   menutup penuh sampai sudut laman; (2) laman Menu TIDAK
+   lagi berlatar: aturan bidang mesh + pola + kaca Menu
+   dihapus, Menu kembali ke permukaan standar #f8f9ff dan
+   kartu putih biasa seperti v0.4.0. Laman kerja lain tidak
+   berubah (memang tidak pernah berlatar).
+   Bidang Login: mesh navy→teal berlapis — tiga bidang
+   tonal + satu arah cahaya dari kiri-atas — pattern miring
+   di atasnya, ditutup grain SVG (var --grain). Kartu Login
+   adalah kaca HANYA di dalam @supports backdrop-filter;
+   fallback eksplisit @supports not: kartu opak putih di
+   atas bidang yang sama. Bukti render + kontras:
+   latar/kaca-v3/. */
+:root{
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ----- bidang Login: mesh (pattern miring di ::before) ----- */
+#v-login{position:relative;overflow:hidden;background:
+  radial-gradient(760px 540px at 16% -8%, rgba(134,242,228,.20), rgba(134,242,228,0) 55%),
+  radial-gradient(860px 640px at 90% 10%, rgba(0,106,97,.55), rgba(0,106,97,0) 62%),
+  radial-gradient(920px 720px at 6% 110%, rgba(49,72,99,.60), rgba(49,72,99,0) 60%),
+  radial-gradient(560px 420px at 80% 98%, rgba(216,180,120,.10), rgba(216,180,120,0) 60%),
+  linear-gradient(158deg,#0f2942 0%,#001428 46%,#000d1a 100%)}
+#v-login::before{content:"";position:absolute;inset:-100%;z-index:0;
+  pointer-events:none;transform:rotate(33deg);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='480' viewBox='0 0 480 480' fill='none' stroke='%23a9e7db' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg opacity='0.34'%3E%3Cpath d='M-6 0 L6 0 M0 -6 L0 6 M-6 120 L6 120 M0 114 L0 126 M-6 240 L6 240 M0 234 L0 246 M-6 360 L6 360 M0 354 L0 366 M-6 480 L6 480 M0 474 L0 486 M114 0 L126 0 M120 -6 L120 6 M114 120 L126 120 M120 114 L120 126 M114 240 L126 240 M120 234 L120 246 M114 360 L126 360 M120 354 L120 366 M114 480 L126 480 M120 474 L120 486 M234 0 L246 0 M240 -6 L240 6 M234 120 L246 120 M240 114 L240 126 M234 240 L246 240 M240 234 L240 246 M234 360 L246 360 M240 354 L240 366 M234 480 L246 480 M240 474 L240 486 M354 0 L366 0 M360 -6 L360 6 M354 120 L366 120 M360 114 L360 126 M354 240 L366 240 M360 234 L360 246 M354 360 L366 360 M360 354 L360 366 M354 480 L366 480 M360 474 L360 486 M474 0 L486 0 M480 -6 L480 6 M474 120 L486 120 M480 114 L480 126 M474 240 L486 240 M480 234 L480 246 M474 360 L486 360 M480 354 L480 366 M474 480 L486 480 M480 474 L480 486'/%3E%3C/g%3E%3Cg transform='translate(0 0)' opacity='0.5'%3E%3Cpath d='M60 84 C49 75 36 72 25 76 L25 38 C36 34 49 36 60 45 C71 36 84 34 95 38 L95 76 C84 72 71 75 60 84 Z M60 45 L60 84 M32 46 C41 43 49 44 54 48 M32 58 C41 55 49 56 54 60 M88 46 C79 43 71 44 66 48 M88 58 C79 55 71 56 66 60'/%3E%3C/g%3E%3Cg transform='translate(120 0)' opacity='0.5'%3E%3Cg transform='rotate(45 60 60)'%3E%3Crect x='52' y='22' width='16' height='50'/%3E%3Cpath d='M52 31 L68 31 M52 38 L68 38 M52 72 L68 72 L60 94 Z M57 86.5 L63 86.5 L60 94 Z'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(240 0)' opacity='0.34'%3E%3Ccircle cx='60' cy='60' r='27'/%3E%3Ccircle cx='60' cy='60' r='17'/%3E%3Ccircle cx='60' cy='60' r='7'/%3E%3Cpath d='M60 22 L60 30 M60 90 L60 98 M22 60 L30 60 M90 60 L98 60'/%3E%3C/g%3E%3Cg transform='translate(360 0)' opacity='0.5'%3E%3Ccircle cx='60' cy='54' r='29'/%3E%3Cellipse cx='60' cy='54' rx='12.5' ry='29'/%3E%3Cpath d='M60 25 L60 17 M31 54 L89 54 M35.2 39 L84.8 39 M35.2 69 L84.8 69 M60 83 L60 93 M41 97 L79 97'/%3E%3C/g%3E%3Cg transform='translate(0 120)' opacity='0.5'%3E%3Cpath d='M24 80 A36 36 0 0 1 96 80 M36 80 A24 24 0 0 1 84 80 M24 80 L96 80 M54 80 A6 6 0 0 1 66 80 M84.7 65.8 L91.2 62 M74.2 55.3 L78 48.8 M60 51.5 L60 44 M45.8 55.3 L42 48.8 M35.3 65.8 L28.8 62'/%3E%3C/g%3E%3Cg transform='translate(120 120)' opacity='0.5'%3E%3Ccircle cx='60' cy='27' r='6'/%3E%3Ccircle cx='60' cy='11' r='2.6'/%3E%3Cpath d='M60 21 L60 14 M56.5 32 L38 94 M63.5 32 L82 94'/%3E%3Cpath d='M47.2 62 A37.3 37.3 0 0 0 72.8 62' stroke-dasharray='3.5 4'/%3E%3C/g%3E%3Cg transform='translate(240 120)' opacity='0.5'%3E%3Cpath d='M32 90 L92 90 L32 26 Z M46 76 L72.6 76 L46 47.6 Z M52 90 L52 83 M62 90 L62 81 M72 90 L72 83 M82 90 L82 83'/%3E%3C/g%3E%3Cg transform='translate(360 120)' opacity='0.5'%3E%3Cpath d='M47 24 L73 24 M53 24 L53 46 L33 92 M67 24 L67 46 L87 92 M33 92 L87 92 M41.7 72 L78.3 72 M53 33 L59.5 33 M53 40 L59.5 40'/%3E%3C/g%3E%3Cg transform='translate(0 240)' opacity='0.5'%3E%3Ccircle cx='60' cy='35' r='4.5'/%3E%3Ccircle cx='60' cy='90.5' r='3'/%3E%3Cpath d='M60 39.5 L60 48 M35 74 A25 25 0 0 1 85 74 M35 74 L31 82 L89 82 L85 74 M60 82 L60 87'/%3E%3C/g%3E%3Cg transform='translate(120 240)' opacity='0.5'%3E%3Ccircle cx='60' cy='51' r='2.6'/%3E%3Ccircle cx='97' cy='74' r='3.2'/%3E%3Cpath d='M60 32 L97 51 L60 70 L23 51 Z M45 62 L45 73 A15 8 0 0 0 75 73 L75 62 M97 51 L97 70'/%3E%3C/g%3E%3Cg transform='translate(240 240)' opacity='0.5'%3E%3Cg transform='translate(120 0) scale(-1 1) rotate(-45 60 60)'%3E%3Crect x='52' y='22' width='16' height='50'/%3E%3Cpath d='M52 31 L68 31 M52 38 L68 38 M52 72 L68 72 L60 94 Z M57 86.5 L63 86.5 L60 94 Z'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(360 240)' opacity='0.5'%3E%3Crect x='37' y='36' width='46' height='56' rx='9'/%3E%3Crect x='48' y='64' width='24' height='18' rx='4'/%3E%3Cpath d='M51 36 A9 7 0 0 1 69 36 M37 52 C48 58 72 58 83 52 M60 82 L60 87'/%3E%3C/g%3E%3Cg transform='translate(0 360)' opacity='0.34'%3E%3Ccircle cx='60' cy='60' r='21'/%3E%3Ccircle cx='60' cy='60' r='2'/%3E%3Cpath d='M60 28 L60 48 M60 72 L60 92 M28 60 L48 60 M72 60 L92 60'/%3E%3C/g%3E%3Cg transform='translate(120 360)' opacity='0.5'%3E%3Cg transform='rotate(90 60 60)'%3E%3Cpath d='M32 90 L92 90 L32 26 Z M46 76 L72.6 76 L46 47.6 Z M52 90 L52 83 M62 90 L62 81 M72 90 L72 83 M82 90 L82 83'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(240 360)' opacity='0.5'%3E%3Cg transform='translate(120 0) scale(-1 1)'%3E%3Ccircle cx='60' cy='27' r='6'/%3E%3Ccircle cx='60' cy='11' r='2.6'/%3E%3Cpath d='M60 21 L60 14 M56.5 32 L38 94 M63.5 32 L82 94'/%3E%3Cpath d='M47.2 62 A37.3 37.3 0 0 0 72.8 62' stroke-dasharray='3.5 4'/%3E%3C/g%3E%3C/g%3E%3Cg transform='translate(360 360)' opacity='0.34'%3E%3Ccircle cx='60' cy='60' r='5.5'/%3E%3Ccircle cx='60' cy='60' r='26' stroke-dasharray='3.5 4'/%3E%3Cpath d='M86 60 L34 60 M60 34 L60 86 M78.4 41.6 L41.6 78.4 M41.6 41.6 L78.4 78.4'/%3E%3C/g%3E%3C/svg%3E") 0 0/480px 480px repeat}
+#v-login .login{position:relative;z-index:1}
+#v-login::after{content:"";position:absolute;inset:0;z-index:2;
+  pointer-events:none;background-image:var(--grain);opacity:.05}
+
+/* ----- kaca Login: hanya bila backdrop-filter didukung ----- */
+@supports ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  .login-kartu{
+    background:linear-gradient(165deg,rgba(255,255,255,.90),rgba(255,255,255,.80));
+    -webkit-backdrop-filter:blur(20px) saturate(160%);
+    backdrop-filter:blur(20px) saturate(160%);
+    border:1px solid rgba(255,255,255,.65);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),
+      0 24px 48px rgba(0,6,16,.45),0 4px 12px rgba(0,6,16,.30)}
+}
+
+/* ----- fallback eksplisit: tanpa backdrop-filter ----- */
+@supports not ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  .login-kartu{background:#fff;
+    box-shadow:0 24px 48px rgba(0,6,16,.40),0 4px 12px rgba(0,6,16,.28)}
+}
+/* ----- ukuran ubin pola Login mengikuti lebar layar ----- */
+@media (max-width:600px){
+  #v-login::before{background-size:400px 400px}
+}
+@media (min-width:1600px){
+  #v-login::before{background-size:576px 576px}
 }
 </style>
 </head>
@@ -520,7 +613,7 @@ table.tabel-ekstra input.en{width:64px;height:44px;text-align:center;
         <button id="btn-mata" type="button" aria-label="Lihat kata sandi"><span class="msr k20">visibility_off</span></button>
       </div>
       <button id="btn-masuk" class="tombol tombol-blok" type="button">Masuk</button>
-      <div id="api-status" class="api-status">Memeriksa sambungan ke server…</div>
+      <div id="api-status" class="api-status"><span class="putar kecil" aria-hidden="true"></span>Memeriksa sambungan ke server…</div>
     </div>
   </div>
 </section>
@@ -895,6 +988,13 @@ table.tabel-ekstra input.en{width:64px;height:44px;text-align:center;
   </nav>
 </div>
 
+<div id="lapisan-muat" class="lapisan-muat sembunyi" role="status" aria-live="polite">
+  <div class="muat-kartu">
+    <span class="putar besar" aria-hidden="true"></span>
+    <div id="lapisan-muat-teks" class="muat-teks">Memuat…</div>
+  </div>
+</div>
+
 <script>
 // INPUT NILAI RAPOR — CEPAT. Klien statis untuk API GAS v0.6.0.
 // Kontrak (terbukti Fase 2a): baca via GET ?api=1; tulis & login
@@ -912,6 +1012,7 @@ var S = {
   wali: null,         // hasil muatWali terakhir (+ semester/rombel)
   catatanJenis: '',   // AKADEMIK | KARAKTER
   absenEdits: [],     // salinan kerja entri absen
+  legerCache: {},     // cache leger per semester {html, folder, waktu}
   laman: ''           // id laman yang sedang tampil
 };
 
@@ -1001,6 +1102,50 @@ function bilahSelesai_() {
   });
 }
 
+// ---------- loading: overlay, tombol, indikator isi ----------
+// Satu sistem untuk semua panggilan API: overlay berputar untuk
+// transisi besar, keadaan sibuk per tombol (sekaligus penjaga
+// klik-ganda), dan indikator "Memuat…" di dalam area konten.
+// Pesan galat tetap ditampilkan lewat pesan() seperti biasa;
+// overlay selalu ditutup pada akhir rantai janjinya.
+var muatHitung_ = 0;
+function muatTampil(teks) {
+  muatHitung_++;
+  if (teks) $('lapisan-muat-teks').textContent = teks;
+  $('lapisan-muat').classList.remove('sembunyi');
+}
+function muatSembunyi() {
+  if (muatHitung_ > 0) muatHitung_--;
+  if (!muatHitung_) $('lapisan-muat').classList.add('sembunyi');
+}
+function tombolMulai_(btn, label) {
+  if (!btn || btn.dataset.sibuk) return false;
+  btn.dataset.sibuk = '1';
+  btn.dataset.labelAsli = btn.innerHTML;
+  btn.disabled = true;
+  btn.classList.add('sibuk');
+  btn.innerHTML = '<span class="putar kecil" aria-hidden="true">' +
+    '</span><span>' + esc(label) + '</span>';
+  return true;
+}
+function tombolSelesai_(btn) {
+  if (!btn || !btn.dataset.sibuk) return;
+  btn.disabled = false;
+  btn.classList.remove('sibuk');
+  if (btn.dataset.labelAsli !== undefined) {
+    btn.innerHTML = btn.dataset.labelAsli;
+  }
+  delete btn.dataset.sibuk;
+  delete btn.dataset.labelAsli;
+}
+function muatIsi_(el) {
+  if (!el) return;
+  el.innerHTML = '<div class="muat-di">' +
+    '<span class="putar" aria-hidden="true"></span>' +
+    '<span>Memuat<span class="titik-anim"><span>.</span>' +
+    '<span>.</span><span>.</span></span></span></div>';
+}
+
 // ---------- lapisan API ----------
 function tanganiAmplop_(json) {
   if (json && json.sesiBerakhir) {
@@ -1054,7 +1199,7 @@ function simpanSesi_() {
 }
 function hapusSesi_() {
   S.token = ''; S.sesi = null; S.konteks = null;
-  S.kelas = null; S.wali = null;
+  S.kelas = null; S.wali = null; S.legerCache = {};
   try {
     sessionStorage.removeItem(K_TOKEN);
     sessionStorage.removeItem(K_SESI);
@@ -1068,6 +1213,7 @@ function paksaKeluar() {
   tampilLogin('Sesi berakhir. Silakan masuk lagi.');
 }
 function tampilLogin(teks) {
+  tombolSelesai_($('btn-keluar'));
   $('rangka').classList.add('sembunyi');
   $('v-login').classList.remove('sembunyi');
   S.laman = 'v-login';
@@ -1200,6 +1346,7 @@ function pergi(id, aksi) {
 $('kotor-batal').addEventListener('click', function () {
   $('dialog-kotor').classList.add('sembunyi');
   pergiAntre_ = null;
+  tombolSelesai_($('btn-keluar'));
 });
 $('kotor-buang').addEventListener('click', function () {
   var a = pergiAntre_;
@@ -1213,6 +1360,8 @@ $('kotor-buang').addEventListener('click', function () {
 $('kotor-simpan').addEventListener('click', function () {
   var a = pergiAntre_;
   if (!a) return;
+  var btn = $('kotor-simpan');
+  if (!tombolMulai_(btn, 'Menyimpan…')) return;
   var rantai = Promise.resolve(true);
   a.kotor.forEach(function (n) {
     rantai = rantai.then(function (ok) {
@@ -1220,6 +1369,7 @@ $('kotor-simpan').addEventListener('click', function () {
     });
   });
   rantai.then(function (ok) {
+    tombolSelesai_(btn);
     if (ok) {
       $('dialog-kotor').classList.add('sembunyi');
       pergiAntre_ = null;
@@ -1314,11 +1464,11 @@ $('btn-masuk').addEventListener('click', function () {
   var kode = $('in-kode').value.trim();
   var sandi = $('in-sandi').value;
   var btn = $('btn-masuk');
-  btn.disabled = true;
+  if (!tombolMulai_(btn, 'Masuk…')) return;
   pesan('login-pesan', '', false);
   apiPost({ aksi: 'login', kode: kode, sandi: sandi }).then(function (j) {
-    btn.disabled = false;
     if (!j.ok) {
+      tombolSelesai_(btn);
       // Pesan server ditampilkan apa adanya (seragam untuk semua
       // kegagalan masuk, dari apiMasuk).
       pesan('login-pesan', j.error, false);
@@ -1330,7 +1480,11 @@ $('btn-masuk').addEventListener('click', function () {
     S.semester = S.semesterAktif;
     simpanSesi_();
     $('kepala-folder').textContent = j.data.folderAktif || '—';
-    masukMenu();
+    muatTampil('Memuat data Anda…');
+    masukMenu().then(function () {
+      muatSembunyi();
+      tombolSelesai_(btn);
+    });
   });
 });
 $('btn-mata').addEventListener('click', function () {
@@ -1358,6 +1512,7 @@ function keluar() {
   }
 }
 $('btn-keluar').addEventListener('click', function () {
+  if (!tombolMulai_($('btn-keluar'), 'Keluar…')) return;
   pergi('v-login', keluar);
 });
 $('menu-guru').addEventListener('click', function () {
@@ -1394,7 +1549,13 @@ function renderMapel() {
   });
 }
 $('btn-muatulang-mapel').addEventListener('click', function () {
-  muatKonteks(S.semester).then(function () { renderMapel(); });
+  var btn = $('btn-muatulang-mapel');
+  if (!tombolMulai_(btn, 'Memuat…')) return;
+  muatIsi_($('mapel-daftar'));
+  muatKonteks(S.semester).then(function () {
+    renderMapel();
+    tombolSelesai_(btn);
+  });
 });
 
 // ---------- kelas: muat grid, hub, KKTP ----------
@@ -1414,7 +1575,9 @@ function muatGrid() {
 function bukaKelas(rombel, mapel) {
   S.kelas = { semester: S.semester, rombel: rombel, mapel: mapel };
   pergi('v-kelas', function () {
+    muatTampil('Memuat kelas…');
     muatGrid().then(function (ok) {
+      muatSembunyi();
       if (ok) { renderKelas(); tampil('v-kelas'); }
       else tampil('v-mapel');
     });
@@ -1439,15 +1602,19 @@ function simpanKktp_() {
     return Promise.resolve(false);
   }
   var btn = $('btn-kktp');
-  btn.disabled = true;
+  if (!tombolMulai_(btn, 'Menyimpan…')) return Promise.resolve(false);
   return apiPost({
     aksi: 'simpanKktp', semester: k.semester, rombel: k.rombel,
     mapel: k.mapel, kktp: n, capDasar: k.cap,
     capWilayah: k.capWilayah ? k.capWilayah.kktp : undefined
   }).then(function (j) {
-    btn.disabled = false;
+    tombolSelesai_(btn);
     if (tanganiKonflik_(j, 'kelas-pesan', function () {
-      muatGrid().then(function (ok) { if (ok) renderKelas(); });
+      muatTampil('Memuat ulang…');
+      muatGrid().then(function (ok) {
+        muatSembunyi();
+        if (ok) renderKelas();
+      });
     })) return false;
     if (!j.ok) { pesan('kelas-pesan', j.error, false); return false; }
     k.cap = j.data.cap;
@@ -1542,18 +1709,21 @@ function simpanNilai_() {
     return Promise.resolve(false);
   }
   var btn = $('btn-simpan-nilai');
-  btn.disabled = true;
+  if (!tombolMulai_(btn, 'Menyimpan…')) return Promise.resolve(false);
   return apiPost({
     aksi: 'simpanNilai', semester: k.semester, rombel: k.rombel,
     mapel: k.mapel, entri: entri, capDasar: k.cap,
     capWilayah: k.capWilayah ? k.capWilayah.nilai : undefined
   }).then(function (j) {
-    btn.disabled = false;
+    tombolSelesai_(btn);
     if (tanganiKonflik_(j, 'nilai-pesan', function () {
+      muatIsi_($('kelas-grid'));
       muatGrid().then(function (ok) { if (ok) renderNilai(); });
     })) return false;
     if (!j.ok) { pesan('nilai-pesan', j.error, false); return false; }
     hapusDraf('nilai');
+    legerBatalkan_(k.semester);
+    muatIsi_($('kelas-grid'));
     // Muat ulang dari server (bukti baca-balik, pola klien lama).
     return muatGrid().then(function (ok) {
       if (ok) renderNilai();
@@ -1659,14 +1829,15 @@ function simpanRentang_() {
     };
   });
   var btn = $('btn-rentang-simpan');
-  btn.disabled = true;
+  if (!tombolMulai_(btn, 'Menyimpan…')) return Promise.resolve(false);
   return apiPost({
     aksi: 'simpanRentang', semester: k.semester, rombel: k.rombel,
     mapel: k.mapel, rentang: rentang, capDasar: k.cap,
     capWilayah: k.capWilayah ? k.capWilayah.rentang : undefined
   }).then(function (j) {
-    btn.disabled = false;
+    tombolSelesai_(btn);
     if (tanganiKonflik_(j, 'deskripsi-pesan', function () {
+      muatIsi_($('deskripsi-grid'));
       muatGrid().then(function (ok) { if (ok) renderDeskripsi(); });
     })) return false;
     if (!j.ok) { pesan('deskripsi-pesan', j.error, false); return false; }
@@ -1703,7 +1874,13 @@ function renderWaliDaftar() {
   });
 }
 $('btn-muatulang-wali').addEventListener('click', function () {
-  muatKonteks(S.semester).then(function () { renderWaliDaftar(); });
+  var btn = $('btn-muatulang-wali');
+  if (!tombolMulai_(btn, 'Memuat…')) return;
+  muatIsi_($('wali-daftar'));
+  muatKonteks(S.semester).then(function () {
+    renderWaliDaftar();
+    tombolSelesai_(btn);
+  });
 });
 function muatWali() {
   var w = S.wali;
@@ -1721,7 +1898,9 @@ function muatWali() {
 function bukaRombel(rombel) {
   S.wali = { semester: S.semester, rombel: rombel };
   pergi('v-rombel', function () {
+    muatTampil('Memuat rombel…');
     muatWali().then(function (ok) {
+      muatSembunyi();
       if (ok) { renderRombel(); tampil('v-rombel'); }
       else tampil('v-wali');
     });
@@ -1848,7 +2027,7 @@ function simpanCatatan_() {
   var w = S.wali, jenis = S.catatanJenis;
   var entri = JSON.parse(kumpulkanCatatan_());
   var btn = $('btn-catatan-simpan');
-  btn.disabled = true;
+  if (!tombolMulai_(btn, 'Menyimpan…')) return Promise.resolve(false);
   return apiPost({
     aksi: 'simpanWali', jenis: 'catatan', jenisCatatan: jenis,
     semester: w.semester, rombel: w.rombel, entri: entri,
@@ -1857,12 +2036,15 @@ function simpanCatatan_() {
       (jenis === 'KARAKTER' ? w.capWilayah.catatanKarakter :
         w.capWilayah.deskKarakter)
   }).then(function (j) {
-    btn.disabled = false;
+    tombolSelesai_(btn);
     if (tanganiKonflik_(j, 'catatan-pesan', function () {
+      muatIsi_($('catatan-daftar'));
       muatWali().then(function (ok) { if (ok) renderCatatan(); });
     })) return false;
     if (!j.ok) { pesan('catatan-pesan', j.error, false); return false; }
     hapusDraf('catatan');
+    legerBatalkan_(w.semester);
+    muatIsi_($('catatan-daftar'));
     return muatWali().then(function (ok) {
       if (ok) renderCatatan();
       popupTersimpan();
@@ -1916,19 +2098,22 @@ function kumpulkanDesk_() {
 function simpanDesk_() {
   var w = S.wali;
   var btn = $('btn-deskkarakter-simpan');
-  btn.disabled = true;
+  if (!tombolMulai_(btn, 'Menyimpan…')) return Promise.resolve(false);
   return apiPost({
     aksi: 'simpanWali', jenis: 'catatan', jenisCatatan: 'DESK_KARAKTER',
     semester: w.semester, rombel: w.rombel,
     entri: JSON.parse(kumpulkanDesk_()), capDasar: w.cap,
     capWilayah: w.capWilayah ? w.capWilayah.deskKarakter : undefined
   }).then(function (j) {
-    btn.disabled = false;
+    tombolSelesai_(btn);
     if (tanganiKonflik_(j, 'deskkarakter-pesan', function () {
+      muatIsi_($('deskkarakter-daftar'));
       muatWali().then(function (ok) { if (ok) renderDeskKarakter(); });
     })) return false;
     if (!j.ok) { pesan('deskkarakter-pesan', j.error, false); return false; }
     hapusDraf('deskkarakter');
+    legerBatalkan_(w.semester);
+    muatIsi_($('deskkarakter-daftar'));
     return muatWali().then(function (ok) {
       if (ok) renderDeskKarakter();
       popupTersimpan();
@@ -2055,19 +2240,21 @@ function kumpulkanAbsen_() {
 function simpanAbsen_() {
   var w = S.wali;
   var btn = $('btn-absen-simpan');
-  btn.disabled = true;
+  if (!tombolMulai_(btn, 'Menyimpan…')) return Promise.resolve(false);
   return apiPost({
     aksi: 'simpanWali', jenis: 'absen', semester: w.semester,
     rombel: w.rombel, entri: JSON.parse(kumpulkanAbsen_()),
     capDasar: w.cap,
     capWilayah: w.capWilayah ? w.capWilayah.absen : undefined
   }).then(function (j) {
-    btn.disabled = false;
+    tombolSelesai_(btn);
     if (tanganiKonflik_(j, 'absen-pesan', function () {
+      muatIsi_($('absen-baris'));
       muatWali().then(function (ok) { if (ok) bukaAbsenSegar_(); });
     })) return false;
     if (!j.ok) { pesan('absen-pesan', j.error, false); return false; }
     hapusDraf('absen');
+    muatIsi_($('absen-baris'));
     return muatWali().then(function (ok) {
       if (ok) bukaAbsenSegar_();
       popupTersimpan();
@@ -2090,7 +2277,9 @@ function bukaEkstra() {
   // Selalu muat ulang: daftar ekstra diedit langsung pada S.wali,
   // jadi salinan segar dari server menjaga garis dasar tetap jujur.
   pergi('v-ekstra', function () {
+    muatTampil('Memuat ekstrakurikuler…');
     muatWali().then(function (ok) {
+      muatSembunyi();
       if (ok) renderEkstra();
       tampil('v-ekstra');
     });
@@ -2200,17 +2389,19 @@ function simpanEkstraDaftar_() {
     return { kode: String(d.kode || '').trim(), nama: String(d.nama || '').trim() };
   });
   var btn = $('btn-ekstra-daftar-simpan');
-  btn.disabled = true;
+  if (!tombolMulai_(btn, 'Menyimpan…')) return Promise.resolve(false);
   return apiPost({
     aksi: 'simpanWali', jenis: 'ekstraDaftar', semester: w.semester,
     rombel: w.rombel, daftar: daftar, capDasar: w.cap,
     capWilayah: w.capWilayah ? w.capWilayah.ekstraDaftar : undefined
   }).then(function (j) {
-    btn.disabled = false;
+    tombolSelesai_(btn);
     if (tanganiKonflik_(j, 'ekstra-pesan', function () {
+      muatIsi_($('ekstra-daftar-grid'));
       muatWali().then(function (ok) { if (ok) renderEkstra(); });
     })) return false;
     if (!j.ok) { pesan('ekstra-pesan', j.error, false); return false; }
+    muatIsi_($('ekstra-daftar-grid'));
     return muatWali().then(function (ok) {
       if (ok) renderEkstra();
       tandaiTersimpan('ekstra');
@@ -2236,18 +2427,20 @@ function simpanEkstraNilai_() {
     return Promise.resolve(false);
   }
   var btn = $('btn-ekstra-nilai-simpan');
-  btn.disabled = true;
+  if (!tombolMulai_(btn, 'Menyimpan…')) return Promise.resolve(false);
   return apiPost({
     aksi: 'simpanWali', jenis: 'ekstraNilai', semester: w.semester,
     rombel: w.rombel, entri: entri, capDasar: w.cap,
     capWilayah: w.capWilayah ? w.capWilayah.ekstraNilai : undefined
   }).then(function (j) {
-    btn.disabled = false;
+    tombolSelesai_(btn);
     if (tanganiKonflik_(j, 'ekstra-pesan', function () {
+      muatIsi_($('ekstra-daftar-grid'));
       muatWali().then(function (ok) { if (ok) renderEkstra(); });
     })) return false;
     if (!j.ok) { pesan('ekstra-pesan', j.error, false); return false; }
     hapusDraf('ekstra');
+    muatIsi_($('ekstra-daftar-grid'));
     return muatWali().then(function (ok) {
       if (ok) renderEkstra();
       popupTersimpan();
@@ -2258,15 +2451,33 @@ function simpanEkstraNilai_() {
 $('btn-ekstra-nilai-simpan').addEventListener('click', simpanEkstraNilai_);
 
 // ---------- leger ----------
-function muatLeger() {
-  return apiGet('muatLeger', { semester: S.semester }).then(function (j) {
+// Leger memakai cache per semester di ingatan aplikasi: masuk
+// laman menampilkan cache seketika tanpa memanggil API. API
+// hanya dipanggil saat pertama kali per semester, tombol Muat
+// ulang, ganti semester di laman Leger, atau sesudah cache
+// dibatalkan oleh simpan nilai/catatan sendiri (legerBatalkan_).
+// Penanda "Dimuat …" selalu menunjukkan waktu muatan terakhir
+// yang sebenarnya, termasuk saat yang tampil adalah cache.
+function muatLeger(paksa) {
+  var sem = S.semester;
+  var c = S.legerCache[sem];
+  if (c && !paksa) {
+    $('kepala-folder').textContent = c.folder;
+    $('penanda-leger').textContent = 'Dimuat ' + c.waktu;
+    $('leger-daftar').innerHTML = c.html;
+    pesan('leger-pesan', '', false);
+    return Promise.resolve(true);
+  }
+  muatIsi_($('leger-daftar'));
+  return apiGet('muatLeger', { semester: sem }).then(function (j) {
     if (!j.ok) {
       if (!j.sesiBerakhir) pesan('leger-pesan', j.error, false);
-      return;
+      return false;
     }
     $('kepala-folder').textContent = j.data.folderAktif || '—';
-    $('penanda-leger').textContent = 'Dimuat ' + jamSekarang();
-    $('leger-daftar').innerHTML = (j.data.daftar || []).map(function (r) {
+    var waktu = jamSekarang();
+    $('penanda-leger').textContent = 'Dimuat ' + waktu;
+    var html = (j.data.daftar || []).map(function (r) {
       if (r.gagal) {
         return '<div class="btn-leger mati"><b>' + esc(r.rombel) +
           '</b><span class="persen">' + esc(r.alasan || '') +
@@ -2279,9 +2490,21 @@ function muatLeger() {
         '<span class="titik ' + (r.lengkap ? 'hijau' : 'merah') +
         '"></span></div>';
     }).join('') || '<div class="kartu">Tidak ada rombel yang dapat Anda lihat.</div>';
+    $('leger-daftar').innerHTML = html;
+    S.legerCache[sem] = {
+      html: html, folder: j.data.folderAktif || '—', waktu: waktu
+    };
+    return true;
   });
 }
-$('btn-muatulang-leger').addEventListener('click', muatLeger);
+function legerBatalkan_(semester) {
+  delete S.legerCache[semester || S.semester];
+}
+$('btn-muatulang-leger').addEventListener('click', function () {
+  var btn = $('btn-muatulang-leger');
+  if (!tombolMulai_(btn, 'Memuat…')) return;
+  muatLeger(true).then(function () { tombolSelesai_(btn); });
+});
 
 // ---------- pendaftaran konteks edit ----------
 daftarEdit('kktp', {
@@ -2438,8 +2661,12 @@ document.querySelectorAll('[data-nav]').forEach(function (b) {
 });
 
 // ---------- segmen semester ----------
-segmenIkat('segmen-menu', function () { muatKonteks(S.semester); });
+segmenIkat('segmen-menu', function () {
+  muatTampil('Memuat…');
+  muatKonteks(S.semester).then(function () { muatSembunyi(); });
+});
 segmenIkat('segmen-mapel', function () {
+  muatIsi_($('mapel-daftar'));
   muatKonteks(S.semester).then(function () { renderMapel(); });
 });
 segmenIkat('segmen-wali', function () { renderWaliDaftar(); });
@@ -2447,9 +2674,13 @@ segmenIkat('segmen-rombel', function (nilai) {
   if (!S.wali) return;
   var rombel = S.wali.rombel;
   S.wali = { semester: nilai, rombel: rombel };
-  muatWali().then(function (ok) { if (ok) renderRombel(); });
+  muatTampil('Memuat…');
+  muatWali().then(function (ok) {
+    muatSembunyi();
+    if (ok) renderRombel();
+  });
 });
-segmenIkat('segmen-leger', function () { muatLeger(); });
+segmenIkat('segmen-leger', function () { muatLeger(true); });
 
 // ---------- jam kepala ----------
 function segarkanJam() {
@@ -2479,14 +2710,16 @@ segarkanJam();
   } catch (e) {}
   if (!token) { tampilLogin(''); return; }
   S.token = token;
+  muatTampil('Memeriksa sesi…');
   apiGet('cekSesi').then(function (j) {
-    if (!j.ok) { tampilLogin(''); return; }
+    if (!j.ok) { muatSembunyi(); tampilLogin(''); return; }
     S.sesi = j.data.sesi;
     S.semesterAktif = j.data.semesterAktif || 'Gasal';
     S.semester = S.semesterAktif;
     simpanSesi_();
     $('kepala-folder').textContent = j.data.folderAktif || '—';
-    masukMenu();
+    $('lapisan-muat-teks').textContent = 'Memuat data Anda…';
+    masukMenu().then(function () { muatSembunyi(); });
   });
 })();
 </script>
