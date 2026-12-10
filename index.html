@@ -2023,6 +2023,12 @@ $('btn-ke-deskripsi').addEventListener('click', function () {
 });
 
 // ---------- nilai rapor ----------
+// Klien v2.8 (10 Des 2026, mendampingi API v0.7.8): simpan
+// nilai mengirim delta saja (baris berubah dari dasar muat),
+// dan Pulihkan draf konteks nilai tidak menimpa kotak yang
+// kini terisi dengan kekosongan draf. Keduanya menutup jalur
+// hapus nilai guru agama lain pada slot Pendidikan Agama
+// yang berbagi rombel; gerbang penegaknya ada di server.
 function deskripsiUntuk_(nilaiStr) {
   var k = S.kelas;
   if (nilaiStr === '' || nilaiStr === null || nilaiStr === undefined) return '';
@@ -2075,9 +2081,21 @@ function kumpulkanNilai_() {
   });
   return JSON.stringify(entri);
 }
+// Peta nilai dasar (saat grid dimuat) per NIS, dari potret
+// dasar konteks edit — dasar perbandingan kirim-delta v2.8.
+function dasarNilaiPeta_() {
+  var peta = {};
+  try {
+    JSON.parse(editDasar['nilai'] || '[]').forEach(function (e) {
+      peta[e.nis] = String(e.nilai).trim();
+    });
+  } catch (e) {}
+  return peta;
+}
 function simpanNilai_() {
   var k = S.kelas;
   var entri = [], salah = null;
+  var dasar = dasarNilaiPeta_();
   document.querySelectorAll('#kelas-grid input.nilai').forEach(function (inp) {
     inp.classList.remove('salah');
     var v = inp.value.trim();
@@ -2088,11 +2106,23 @@ function simpanNilai_() {
         salah = inp.dataset.nama + ' = ' + v;
       }
     }
-    entri.push({ nis: inp.dataset.nis, nilai: v });
+    // Kirim-delta (klien v2.8, mendampingi API v0.7.8): hanya
+    // baris yang berubah dari dasar muat yang dikirim. Baris
+    // tak berubah — termasuk nilai guru agama lain yang tampil
+    // sesudah muat ulang — tidak lagi ikut terkirim sebagai
+    // potret penuh, jadi tidak bisa terhapus oleh simpan ini.
+    var awal = dasar[inp.dataset.nis];
+    if (awal === undefined) awal = '';
+    if (v !== awal) entri.push({ nis: inp.dataset.nis, nilai: v });
   });
   if (salah) {
     pesan('nilai-pesan', 'Nilai tidak sah: ' + salah +
       ' (harus 0–100). Perbaiki dulu — tidak ada yang disimpan.', false);
+    return Promise.resolve(false);
+  }
+  if (!entri.length) {
+    pesan('nilai-pesan', 'Tidak ada perubahan nilai sejak dimuat' +
+      ' — tidak ada yang disimpan.', false);
     return Promise.resolve(false);
   }
   var btn = $('btn-simpan-nilai');
@@ -2937,10 +2967,16 @@ daftarEdit('nilai', {
     JSON.parse(mentah).forEach(function (e) {
       var inp = document.querySelector(
         '#kelas-grid input.nilai[data-nis="' + e.nis + '"]');
-      if (inp) {
-        inp.value = e.nilai;
-        inp.dispatchEvent(new Event('input', { bubbles: true }));
-      }
+      if (!inp) return;
+      // Klien v2.8: kekosongan di draf TIDAK menimpa kotak yang
+      // kini terisi. Draf adalah potret lama; sesudah konflik
+      // grid dimuat ulang dan bisa memuat nilai yang baru
+      // tersimpan (mis. oleh guru agama lain pada slot yang
+      // sama) — mengembalikan kekosongan draf ke kotak itu
+      // lalu menyimpan akan menghapus nilai tersebut.
+      if (String(e.nilai).trim() === '' && inp.value.trim() !== '') return;
+      inp.value = e.nilai;
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
     });
   },
   simpan: simpanNilai_
