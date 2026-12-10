@@ -430,6 +430,8 @@ input.nilai.salah{border-color:var(--error);color:var(--error)}
 .kartu-murid textarea.catatan{margin:0}
 .kartu-murid .rekap-kecil{font-size:12px;line-height:16px;
   color:var(--redup);margin-bottom:8px}
+.kartu-murid .kar-pratinjau{font-size:14px;line-height:20px;
+  color:var(--redup);margin:0}
 
 /* ---------- ketidakhadiran ---------- */
 .bar-tambah{display:flex;align-items:center;
@@ -2409,14 +2411,14 @@ function renderCatatan() {
   $('catatan-judul').textContent = akademik ?
     'Input Catatan Akademik' : 'Input Catatan Perkembangan Karakter';
   pesanReset_('catatan-pesan');
-  var template = (akademik ? w.templateAkademik : w.templateKarakter) || [];
+  if (!akademik) { renderKarakter_(); return; }
+  var template = w.templateAkademik || [];
   var opsi = '<option value="">— Pilih template —</option>' +
     template.map(function (t, i) {
       return '<option value="' + i + '">' +
         esc(labelTemplate_(t)) + '</option>';
     }).join('');
   $('catatan-daftar').innerHTML = w.murid.map(function (m) {
-    var isi = akademik ? m.akademik : m.catatanKarakter;
     return '<div class="kartu kartu-murid"><b class="nama">' +
       '<span class="nama-tampil">' + esc(m.nama) + '</span></b>' +
       '<div class="rekap-kecil">Ketidakhadiran: S ' + esc(m.rekap.S) +
@@ -2424,7 +2426,7 @@ function renderCatatan() {
       '<select class="masukan tpl" data-nis="' + esc(m.nis) + '">' +
       opsi + '</select>' +
       '<textarea class="catatan isi" data-nis="' + esc(m.nis) +
-      '" placeholder="Tulis catatan…">' + esc(isi || '') +
+      '" placeholder="Tulis catatan…">' + esc(m.akademik || '') +
       '</textarea></div>';
   }).join('');
   document.querySelectorAll('#catatan-daftar select.tpl').forEach(function (sel) {
@@ -2442,11 +2444,65 @@ function renderCatatan() {
   tetapkanDasar('catatan');
   cekDraf('catatan');
 }
+// v2.9: Catatan Perkembangan Karakter = pilihan 1-6 (kelemahan
+// yang ditingkatkan; 6 = kelima nilai utama sudah dijalankan).
+// Deskripsi verbatim datang dari server (karakterPilihan).
+function opsiKarakter_(w, terpilih) {
+  return '<option value="">— Belum dipilih —</option>' +
+    (w.karakterPilihan || []).map(function (p) {
+      return '<option value="' + p.nomor + '"' +
+        (String(terpilih) === String(p.nomor) ? ' selected' : '') +
+        '>' + p.nomor + ' — ' + esc(p.nama) +
+        (p.nomor === 6 ? ' (sudah menjalankan kelimanya)' :
+          ' (perlu ditingkatkan)') + '</option>';
+    }).join('');
+}
+function pratinjauKarakter_(w, nomor) {
+  var p = (w.karakterPilihan || []).filter(function (x) {
+    return String(x.nomor) === String(nomor);
+  })[0];
+  return p ? p.deskripsi :
+    'Pilih satu kelemahan yang paling perlu ditingkatkan, ' +
+    'atau 6 bila kelima nilai utama sudah dijalankan.';
+}
+function renderKarakter_() {
+  var w = S.wali;
+  $('catatan-daftar').innerHTML = w.murid.map(function (m) {
+    return '<div class="kartu kartu-murid"><b class="nama">' +
+      '<span class="nama-tampil">' + esc(m.nama) + '</span></b>' +
+      '<div class="rekap-kecil">Ketidakhadiran: S ' + esc(m.rekap.S) +
+      ' • I ' + esc(m.rekap.I) + ' • A ' + esc(m.rekap.A) + '</div>' +
+      '<select class="masukan kar" data-nis="' + esc(m.nis) + '">' +
+      opsiKarakter_(w, m.karakterNomor) + '</select>' +
+      '<p class="kar-pratinjau" data-nis="' + esc(m.nis) + '">' +
+      esc(pratinjauKarakter_(w, m.karakterNomor)) + '</p></div>';
+  }).join('');
+  document.querySelectorAll('#catatan-daftar select.kar')
+    .forEach(function (sel) {
+      sel.addEventListener('change', function () {
+        var p = document.querySelector(
+          '#catatan-daftar .kar-pratinjau[data-nis="' +
+          sel.dataset.nis + '"]');
+        if (p) p.textContent = pratinjauKarakter_(w, sel.value);
+        tulisDraf('catatan');
+      });
+    });
+  tetapkanDasar('catatan');
+  cekDraf('catatan');
+}
 function kumpulkanCatatan_() {
   var entri = [];
-  document.querySelectorAll('#catatan-daftar textarea.isi').forEach(function (ta) {
-    entri.push({ nis: ta.dataset.nis, isi: ta.value });
-  });
+  if (S.catatanJenis === 'KARAKTER') {
+    document.querySelectorAll('#catatan-daftar select.kar')
+      .forEach(function (sel) {
+        entri.push({ nis: sel.dataset.nis, isi: sel.value });
+      });
+  } else {
+    document.querySelectorAll('#catatan-daftar textarea.isi')
+      .forEach(function (ta) {
+        entri.push({ nis: ta.dataset.nis, isi: ta.value });
+      });
+  }
   return JSON.stringify(entri);
 }
 function simpanCatatan_() {
@@ -2723,7 +2779,10 @@ function bukaEkstra() {
 function renderEkstra() {
   var w = S.wali;
   $('ekstra-tags').innerHTML = tagsHtml(w.semester, w.rombel);
-  $('ekstra-meta').textContent = w.murid.length + ' murid';
+  $('ekstra-meta').textContent = w.murid.length + ' murid • ' +
+    (w.ekstraSlotMaks || 2) + ' ekstra tercetak di rapor' +
+    ((w.ekstraSlotMaks || 2) === 4 ?
+      ' (wajib Pramuka & Kewiraan lebih dulu, lalu pilihan)' : '');
   pesanReset_('ekstra-pesan');
   renderEkstraDaftar_();
   renderEkstraNilai_();
@@ -3006,6 +3065,19 @@ daftarEdit('catatan', {
   kumpulkan: kumpulkanCatatan_,
   terapkan: function (mentah) {
     JSON.parse(mentah).forEach(function (e) {
+      if (S.catatanJenis === 'KARAKTER') {
+        var sel = document.querySelector(
+          '#catatan-daftar select.kar[data-nis="' + e.nis + '"]');
+        // Draf lama berisi teks bebas: hanya nomor 1-6 yang
+        // dipulihkan; teks lama tidak menimpa pilihan kini.
+        if (sel && /^[1-6]$/.test(String(e.isi || ''))) {
+          sel.value = e.isi;
+          var p = document.querySelector(
+            '#catatan-daftar .kar-pratinjau[data-nis="' + e.nis + '"]');
+          if (p) p.textContent = pratinjauKarakter_(S.wali, sel.value);
+        }
+        return;
+      }
       var ta = document.querySelector(
         '#catatan-daftar textarea.isi[data-nis="' + e.nis + '"]');
       if (ta) ta.value = e.isi;
@@ -3324,7 +3396,8 @@ function renderLihat_() {
     '<br><b>Ketidakhadiran:</b> S ' + (wd.s || 0) + ' • I ' +
     (wd.i || 0) + ' • TK ' + (wd.a || 0) +
     '<br><b>Ekstrakurikuler:</b> ' +
-    esc([wd.ekskul1Nama, wd.ekskul2Nama].filter(Boolean).join(', ') || '—') +
+    esc([wd.ekskul1Nama, wd.ekskul2Nama, wd.ekskul3Nama,
+      wd.ekskul4Nama].filter(Boolean).join(', ') || '—') +
     '<br><b>Catatan Perkembangan Karakter:</b> ' +
     esc(wd.catatanKarakter || '—');
 }
