@@ -368,6 +368,33 @@ input.nilai.salah{border-color:var(--error);color:var(--error)}
   box-shadow:0 0 0 2px rgba(15,41,66,.20)}
 .rentang-garis{font-size:16px;font-weight:600;color:var(--redup);
   flex:none}
+/* ---------- ambil dari kisi-kisi (v0.7.13) ---------- */
+#btn-kisi-buka{margin:0 0 12px}
+.kisi-judul{font-size:16px;line-height:24px;font-weight:600;
+  color:var(--primary);margin-bottom:4px}
+.kisi-subjudul{font-size:14px;line-height:20px;font-weight:600;
+  color:var(--primary);margin:16px 0 4px}
+#kisi-materi{min-height:150px}
+.kartu-rentang textarea.catatan{min-height:92px}
+.kisi-status{margin-top:6px}
+.kisi-aksi{display:flex;gap:8px;margin-top:12px}
+.kisi-aksi .tombol{flex:1;min-width:0}
+#kisi-pesan{margin-top:12px;margin-bottom:0}
+.kisi-hitung{margin-top:12px;font-size:13px;line-height:19px;
+  color:var(--redup)}
+.kisi-hitung .lewat{color:var(--error);font-weight:600}
+.kisi-ditinggalkan{margin-top:8px;font-size:13px;line-height:19px;
+  color:var(--redup)}
+.kisi-daftar-pratinjau{max-height:340px;overflow-y:auto}
+.kisi-murid{border-top:1px solid var(--garis);padding:8px 0}
+.kisi-murid .kepala{display:flex;justify-content:space-between;
+  align-items:baseline;gap:8px}
+.kisi-murid .nama{font-weight:600;min-width:0}
+.kisi-murid .nilai{font-weight:700;color:var(--primary);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.kisi-murid.belum .nilai{color:var(--error)}
+.kisi-murid .desk{font-size:13px;line-height:19px;
+  color:var(--redup)}
 
 /* ---------- wali: kartu seksi, statistik ---------- */
 .kartu-seksi h2{font-size:14px;line-height:20px;font-weight:600;
@@ -870,6 +897,22 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
     <h1 class="t-headline-sm" style="text-transform:uppercase;margin:16px 0 12px">Deskripsi Capaian</h1>
     <div class="tags blok" id="desk-tags"></div>
     <div id="deskripsi-pesan" class="pesan"></div>
+    <button id="btn-kisi-buka" class="tombol rangka tombol-blok" type="button" aria-expanded="false" aria-controls="panel-kisi">Ambil dari Kisi-Kisi</button>
+    <div id="panel-kisi" class="kartu sembunyi">
+      <h2 class="kisi-judul">Ambil dari Kisi-Kisi</h2>
+      <p class="t-body-sm">Tempel daftar materi dari kisi-kisi Anda, <b>satu materi per baris</b> sebagai frasa singkat (mis. &ldquo;hiragana&rdquo;, bukan kalimat &ldquo;siswa dapat&hellip;&rdquo;). Generate menyusun 3 rentang: 85&ndash;100 <i>Menguasai&hellip;</i>, 80&ndash;84 <i>Memahami&hellip;</i>, 0&ndash;79 <i>Mulai menunjukkan pemahaman&hellip;</i> &mdash; tiap teks maksimal 110 karakter agar muat 3 baris di rapor; materi yang tidak muat ditinggalkan dan dilaporkan. Hasilnya mengisi editor rentang di bawah dan <b>belum tersimpan</b> &mdash; periksa atau sunting dulu, lalu tekan <b>Simpan</b> di bawah. Daftar materinya sendiri tersimpan di server saat Generate (dan saat Simpan bila Anda mengubahnya sesudah itu), agar tidak perlu menempel ulang.</p>
+      <label class="lbl" for="kisi-materi" style="margin-top:12px">Daftar materi (satu per baris)</label>
+      <textarea id="kisi-materi" class="catatan" placeholder="aisatsu dan respon standar&#10;hiragana&#10;transliterasi romaji ke hiragana"></textarea>
+      <div id="kisi-status" class="ket-kecil kisi-status"></div>
+      <div class="kisi-aksi">
+        <button id="btn-kisi-contoh" class="tombol rangka" type="button">Contoh</button>
+        <button id="btn-kisi-generate" class="tombol" type="button">Generate Deskripsi</button>
+      </div>
+      <div id="kisi-pesan" class="pesan"></div>
+      <div id="kisi-hitung" class="kisi-hitung"></div>
+      <div id="kisi-ditinggalkan" class="kisi-ditinggalkan"></div>
+      <div id="kisi-pratinjau"></div>
+    </div>
     <div class="kartu">
       <div class="pratinjau-kepala">
         <span class="pratinjau-rentang" id="pratinjau-rentang">—</span>
@@ -2183,6 +2226,7 @@ function renderDeskripsi() {
   });
   if (!(k.rentang || []).length) tambahEditorRentang_('', '', '');
   segarkanPratinjau_();
+  kisiSiapkan_();
   tetapkanDasar('deskripsi');
   cekDraf('deskripsi');
 }
@@ -2237,6 +2281,7 @@ function segarkanPratinjau_() {
     $('pratinjau-rentang').textContent = '—';
     $('pratinjau-teks').textContent =
       'Deskripsi akan tampil di sini mengikuti rentang pertama.';
+    kisiSegarkanTampilan_();
     return;
   }
   var r = daftar[0];
@@ -2244,6 +2289,7 @@ function segarkanPratinjau_() {
     (r.dari === '' ? '…' : r.dari) + ' — ' + (r.sampai === '' ? '…' : r.sampai);
   $('pratinjau-teks').textContent = r.deskripsi ||
     'Deskripsi akan tampil di sini mengikuti rentang pertama.';
+  kisiSegarkanTampilan_();
 }
 $('btn-rentang-tambah').addEventListener('click', function () {
   var daftar = kumpulkanRentang_();
@@ -2285,13 +2331,392 @@ function simpanRentang_() {
       return { mapel: k.mapel, dari: r.dari, sampai: r.sampai,
                deskripsi: r.deskripsi };
     });
-    tandaiTersimpan('deskripsi');
-    pesan('deskripsi-pesan', j.data.pesan || 'Deskripsi capaian tersimpan.', true);
-    popupTersimpan();
-    return true;
+    return kisiSimpanBilaPerlu_().then(function (hk) {
+      tandaiTersimpan('deskripsi');
+      pesan('deskripsi-pesan',
+        (j.data.pesan || 'Deskripsi capaian tersimpan.') +
+        (!hk.dicoba ? '' : hk.ok
+          ? ' Daftar materi kisi-kisi ikut tersimpan.'
+          : ' Rentang tersimpan, tetapi daftar materi ' +
+            'kisi-kisi gagal tersimpan (' + hk.pesan +
+            ') — tekan Simpan lagi untuk mencoba lagi.'),
+        !hk.dicoba || hk.ok);
+      popupTersimpan();
+      return true;
+    });
   });
 }
 $('btn-rentang-simpan').addEventListener('click', simpanRentang_);
+
+// Penyesuai klien statis untuk blok kisi-kisi di bawah.
+function kisiAmbilServer_() {
+  var k = S.kelas;
+  return apiGet('ambilKisi', { semester: k.semester,
+    rombel: k.rombel, mapel: k.mapel });
+}
+function kisiSimpanServer_(materi) {
+  var k = S.kelas;
+  return apiPost({ aksi: 'simpanKisi', semester: k.semester,
+    rombel: k.rombel, mapel: k.mapel, materi: materi });
+}
+function kisiTerapkanRentang_(rentang) {
+  $('deskripsi-grid').innerHTML = '';
+  rentang.forEach(function (r) {
+    tambahEditorRentang_(r.dari, r.sampai, r.deskripsi);
+  });
+  segarkanPratinjau_();
+  tulisDraf('deskripsi');
+}
+// ---------- ambil dari kisi-kisi (v0.7.13) ----------
+// Guru menempel daftar materi kisi-kisinya (satu per baris);
+// generate deterministik TANPA AI eksternal menyusun tiga
+// rentang deskripsi mengikuti derajat pencapaian aturan Om
+// 13 Des 2026: >=85 menguasai, 80-84 memahami, <80 mulai
+// menunjukkan pemahaman; tiap teks maks 110 karakter (muat
+// 3 baris rapor), tanpa kalimat kekurangan. Hasil mengisi
+// editor rentang yang sudah ada — simpan tetap tombol Simpan
+// lama (simpanRentang). Daftar materinya disimpan server
+// (tab KISI_KISI) saat Generate, dan saat Simpan rentang bila
+// guru mengubahnya sesudah Generate, agar tidak menempel
+// ulang. Blok ini identik di klien statis dan klasik; yang
+// berbeda hanya tiga fungsi penyesuai transport/editor:
+// kisiAmbilServer_, kisiSimpanServer_, kisiTerapkanRentang_.
+// === KISI-MURNI-MULAI ===
+var KISI_MAKS_TEKS_ = 110;
+var KISI_MAKS_MATERI_ = 2000;
+var KISI_CONTOH_ = [
+  'aisatsu dan respon standar',
+  'hiragana',
+  'transliterasi romaji ke hiragana',
+  'angka 1–1.000',
+  'kotoba dasar',
+  'jikoshoukai sederhana'
+].join('\n');
+var KISI_RENTANG_DEF_ = [
+  { dari: 85, sampai: 100, awalan: 'Menguasai ' },
+  { dari: 80, sampai: 84, awalan: 'Memahami ' },
+  { dari: 0, sampai: 79, awalan: 'Mulai menunjukkan pemahaman ' }
+];
+// Urai teks tempelan menjadi daftar materi bersih: baris
+// kosong dibuang, penomoran/butir di awal baris dilepas,
+// spasi diringkas, titik akhir kalimat dilepas, materi yang
+// sama persis (tanpa peka huruf) hanya diambil sekali.
+function kisiUraiMateri_(teks) {
+  var daftar = [], lihat = {}, duplikat = 0;
+  String(teks || '').split(/\r\n|\r|\n/).forEach(function (baris) {
+    var m = baris.replace(/\s+/g, ' ').trim();
+    m = m.replace(/^[-•*·]\s*/, '');
+    m = m.replace(/^\d{1,3}[.)](\s+|$)/, '');
+    m = m.replace(/^\(\d{1,3}\)\s+/, '');
+    m = m.replace(/\.$/, '').trim();
+    if (!m) return;
+    var kunci = m.toLowerCase();
+    if (lihat[kunci]) { duplikat++; return; }
+    lihat[kunci] = 1;
+    daftar.push(m);
+  });
+  return { daftar: daftar, duplikat: duplikat };
+}
+function kisiGabungMateri_(daftar) {
+  if (daftar.length <= 1) return daftar.join('');
+  if (daftar.length === 2) return daftar[0] + ' dan ' + daftar[1];
+  return daftar.slice(0, -1).join(', ') + ' dan ' +
+    daftar[daftar.length - 1];
+}
+// Pilih materi BERURUTAN yang muat: materi diperiksa menurut
+// urutan guru; yang membuat teks melewati 110 karakter
+// ditinggalkan (dilaporkan), pemeriksaan lanjut ke materi
+// berikutnya yang mungkin lebih singkat dan masih muat.
+function kisiSusunSatu_(awalan, daftar) {
+  var terpilih = [], ditinggalkan = [];
+  daftar.forEach(function (materi) {
+    var calon = terpilih.concat([materi]);
+    var teks = awalan + kisiGabungMateri_(calon) + '.';
+    if (teks.length <= KISI_MAKS_TEKS_) terpilih = calon;
+    else ditinggalkan.push(materi);
+  });
+  var hasil = terpilih.length
+    ? awalan + kisiGabungMateri_(terpilih) + '.' : '';
+  return { teks: hasil, panjang: hasil.length,
+           terpilih: terpilih, ditinggalkan: ditinggalkan };
+}
+function kisiSusunDeskripsi_(teksMateri) {
+  var mentah = String(teksMateri || '');
+  if (mentah.trim().length > KISI_MAKS_MATERI_) {
+    return { ok: false, pesan: 'Daftar materi terlalu panjang (' +
+      mentah.trim().length + ' karakter, maksimal ' +
+      KISI_MAKS_MATERI_ + '). Pendekkan daftarnya — satu materi ' +
+      'singkat per baris. Editor rentang tidak diubah.' };
+  }
+  var urai = kisiUraiMateri_(mentah);
+  if (!urai.daftar.length) {
+    return { ok: false, pesan: 'Daftar materi masih kosong — ' +
+      'tempel materi dari kisi-kisi Anda, satu materi per ' +
+      'baris, atau tekan Contoh untuk melihat bentuknya. ' +
+      'Editor rentang tidak diubah.' };
+  }
+  // Bersarang agar cakupan materi tidak janggal antar-rentang:
+  // inti dipilih untuk awalan terpanjang (0-79), rentang
+  // 85-100 boleh MENAMBAH materi yang ditinggalkan inti selama
+  // muat, dan 80-84 memakai cakupan yang sama dengan 85-100
+  // (yang berbeda hanya derajat katanya). Tanpa ini materi
+  // raksasa bisa masuk rentang tengah saja (awalan "Memahami "
+  // terpendek) tetapi tidak masuk rentang atas/bawah.
+  var inti = kisiSusunSatu_(KISI_RENTANG_DEF_[2].awalan,
+                            urai.daftar);
+  var atasTerpilih = inti.terpilih.slice();
+  urai.daftar.forEach(function (materi) {
+    if (atasTerpilih.indexOf(materi) >= 0) return;
+    var calon = urai.daftar.filter(function (m) {
+      return m === materi || atasTerpilih.indexOf(m) >= 0;
+    });
+    var teks = KISI_RENTANG_DEF_[0].awalan +
+      kisiGabungMateri_(calon) + '.';
+    if (teks.length <= KISI_MAKS_TEKS_) atasTerpilih = calon;
+  });
+  var terpilihPerRentang = [atasTerpilih, atasTerpilih,
+                            inti.terpilih];
+  var rentang = KISI_RENTANG_DEF_.map(function (def, i) {
+    var terpilih = terpilihPerRentang[i];
+    var teks = terpilih.length
+      ? def.awalan + kisiGabungMateri_(terpilih) + '.' : '';
+    return { dari: def.dari, sampai: def.sampai,
+             deskripsi: teks, panjang: teks.length,
+             terpilih: terpilih,
+             ditinggalkan: urai.daftar.filter(function (m) {
+               return terpilih.indexOf(m) < 0;
+             }) };
+  });
+  if (!inti.terpilih.length) {
+    return { ok: false, pesan: 'Materi terlalu panjang untuk ' +
+      'muat 3 baris rapor (maksimal ' + KISI_MAKS_TEKS_ +
+      ' karakter per deskripsi). Pendekkan tiap materi — untuk ' +
+      'rentang 0–79 satu materi paling panjang 81 karakter — ' +
+      'lalu Generate lagi. Editor rentang tidak diubah.' };
+  }
+  return { ok: true, rentang: rentang, daftar: urai.daftar,
+           duplikat: urai.duplikat };
+}
+// Pratinjau per murid dari rentang editor + nilai terakhir
+// termuat. Murid tanpa nilai ditandai belum, bukan diberi
+// deskripsi tebakan.
+function kisiPratinjauMurid_(rentang, murid) {
+  return (murid || []).map(function (m) {
+    var mentah = m ? m.nilai : '';
+    if (mentah === '' || mentah === null || mentah === undefined ||
+        !isFinite(Number(String(mentah).replace(',', '.')))) {
+      return { nama: m ? m.nama : '', nilai: null, belum: true,
+               deskripsi: 'Belum ada nilai — deskripsi belum ' +
+                          'dapat ditentukan.' };
+    }
+    var n = Number(String(mentah).replace(',', '.'));
+    var cocok = null;
+    (rentang || []).forEach(function (r) {
+      if (cocok) return;
+      if (r.dari === '' || r.sampai === '' ||
+          r.dari === null || r.sampai === null) return;
+      if (n >= Number(r.dari) && n <= Number(r.sampai)) cocok = r;
+    });
+    return { nama: m.nama, nilai: mentah, belum: false,
+             deskripsi: cocok ? cocok.deskripsi
+                               : 'Di luar rentang deskripsi' };
+  });
+}
+// === KISI-MURNI-SELESAI ===
+
+var kisiKeadaan_ = { kunci: '', termuat: false, dasar: '',
+                     diketik: false, contoh: false, muatKe: 0 };
+function kisiKunciKonteks_() {
+  var k = S.kelas;
+  return k ? k.semester + '|' + k.rombel + '|' + k.mapel : '';
+}
+function kisiStatus_(teks) {
+  var el = $('kisi-status');
+  if (el) el.textContent = teks || '';
+}
+// Dipanggil tiap laman Deskripsi Capaian dibuka. Konteks
+// (semester+rombel+mapel) berganti -> panel direset penuh dan
+// materi tersimpan konteks baru dimuat; konteks sama ->
+// isian guru dipertahankan, muat hanya diulang bila muatan
+// sebelumnya gagal. Jawaban muat yang datang sesudah guru
+// mengetik tidak menimpa ketikannya.
+function kisiSiapkan_() {
+  var kunci = kisiKunciKonteks_();
+  if (!kunci) return;
+  if (kisiKeadaan_.kunci !== kunci) {
+    kisiKeadaan_ = { kunci: kunci, termuat: false, dasar: '',
+                     diketik: false, contoh: false,
+                     muatKe: kisiKeadaan_.muatKe + 1 };
+    $('kisi-materi').value = '';
+    $('panel-kisi').classList.add('sembunyi');
+    $('btn-kisi-buka').setAttribute('aria-expanded', 'false');
+    pesan('kisi-pesan', '', false);
+    $('kisi-ditinggalkan').innerHTML = '';
+  } else if (kisiKeadaan_.termuat) {
+    kisiSegarkanTampilan_();
+    return;
+  }
+  var muatKe = ++kisiKeadaan_.muatKe;
+  kisiStatus_('Memuat daftar materi tersimpan…');
+  kisiAmbilServer_().then(function (j) {
+    if (kisiKeadaan_.muatKe !== muatKe ||
+        kisiKeadaan_.kunci !== kunci) return;
+    if (!j.ok) {
+      kisiStatus_('Daftar materi tersimpan gagal dimuat (' +
+        (j.error || 'gangguan server') + '). Anda tetap bisa ' +
+        'menempel materi dan menekan Generate; penyimpanan ' +
+        'daftar materi dicoba lagi saat itu.');
+      return;
+    }
+    var d = j.data || {};
+    kisiKeadaan_.termuat = true;
+    kisiKeadaan_.dasar = String(d.materi || '').trim();
+    if (!kisiKeadaan_.diketik && !kisiKeadaan_.contoh) {
+      $('kisi-materi').value = d.materi || '';
+    }
+    kisiStatus_(d.ada
+      ? 'Daftar materi tersimpan dimuat' +
+        (d.olehNama ? ' (terakhir disimpan ' + d.olehNama +
+          (d.waktu ? ', ' + d.waktu : '') + ')' : '') +
+        '. Sunting seperlunya, lalu Generate.'
+      : 'Belum ada daftar materi tersimpan untuk rombel dan ' +
+        'mapel ini. Tempel dari kisi-kisi Anda, lalu Generate.');
+    kisiSegarkanTampilan_();
+  });
+}
+function kisiSegarkanTampilan_() {
+  var elHitung = $('kisi-hitung'), elPra = $('kisi-pratinjau');
+  if (!elHitung || !elPra || !S.kelas) return;
+  var rentang = kumpulkanRentang_();
+  elHitung.innerHTML = rentang.map(function (r, i) {
+    var n = String(r.deskripsi || '').length;
+    var lewat = n > KISI_MAKS_TEKS_;
+    return '<div' + (lewat ? ' class="lewat"' : '') + '>Rentang ' +
+      esc(r.dari === '' ? '…' : r.dari) + '–' +
+      esc(r.sampai === '' ? '…' : r.sampai) + ': ' + n + '/' +
+      KISI_MAKS_TEKS_ + ' karakter' +
+      (lewat ? ' — melebihi batas 3 baris, pendekkan teksnya'
+             : '') + '</div>';
+  }).join('');
+  var pra = kisiPratinjauMurid_(rentang, S.kelas.murid || []);
+  var belum = pra.filter(function (p) { return p.belum; }).length;
+  elPra.innerHTML =
+    '<h3 class="kisi-subjudul">Pratinjau per murid</h3>' +
+    '<div class="ket-kecil">Berdasarkan nilai terakhir termuat ' +
+    'dan rentang di editor bawah: ' + pra.length + ' murid' +
+    (belum ? ', ' + belum + ' belum ada nilai' : '') + '.</div>' +
+    '<div class="kisi-daftar-pratinjau">' + pra.map(function (p) {
+      return '<div class="kisi-murid' + (p.belum ? ' belum' : '') +
+        '"><div class="kepala"><span class="nama">' +
+        esc(p.nama) + '</span><span class="nilai">' +
+        (p.belum ? 'belum ada nilai' : esc(p.nilai)) +
+        '</span></div><div class="desk">' + esc(p.deskripsi) +
+        '</div></div>';
+    }).join('') + '</div>';
+}
+function kisiSimpanMateriKeServer_(materi) {
+  return kisiSimpanServer_(materi).then(function (j) {
+    if (j.ok) {
+      kisiKeadaan_.dasar = materi;
+      kisiKeadaan_.termuat = true;
+      if ($('kisi-materi').value.trim() === materi) {
+        kisiKeadaan_.diketik = false;
+        kisiKeadaan_.contoh = false;
+      }
+      kisiStatus_('Daftar materi tersimpan di server untuk ' +
+        'rombel dan mapel ini.');
+      return { ok: true,
+               pesan: (j.data && j.data.pesan) || '' };
+    }
+    return { ok: false, pesan: j.error || 'gangguan server' };
+  }).catch(function (e) {
+    return { ok: false,
+             pesan: String((e && e.message) || e) };
+  });
+}
+// Dipanggil sesudah Simpan rentang berhasil: simpan daftar
+// materi hanya bila guru sungguh mengubahnya (mengetik/
+// menempel) sejak terakhir tersimpan. Isian Contoh yang hanya
+// diintip dan kotak kosong akibat muat gagal tidak pernah
+// menimpa daftar tersimpan.
+function kisiSimpanBilaPerlu_() {
+  var materi = $('kisi-materi').value.trim();
+  if (kisiKeadaan_.kunci !== kisiKunciKonteks_() ||
+      (kisiKeadaan_.contoh && !kisiKeadaan_.diketik) ||
+      !kisiKeadaan_.diketik || materi === kisiKeadaan_.dasar) {
+    return Promise.resolve({ dicoba: false, ok: true });
+  }
+  if (materi.length > KISI_MAKS_MATERI_) {
+    return Promise.resolve({ dicoba: true, ok: false,
+      pesan: 'daftar materi terlalu panjang (' + materi.length +
+             ' karakter, maksimal ' + KISI_MAKS_MATERI_ + ')' });
+  }
+  return kisiSimpanMateriKeServer_(materi).then(function (h) {
+    return { dicoba: true, ok: h.ok, pesan: h.pesan };
+  });
+}
+$('btn-kisi-buka').addEventListener('click', function () {
+  var panel = $('panel-kisi');
+  var buka = panel.classList.contains('sembunyi');
+  panel.classList.toggle('sembunyi', !buka);
+  this.setAttribute('aria-expanded', buka ? 'true' : 'false');
+  if (buka) kisiSegarkanTampilan_();
+});
+$('kisi-materi').addEventListener('input', function () {
+  kisiKeadaan_.diketik = true;
+  kisiKeadaan_.contoh = false;
+  kisiStatus_('Perubahan daftar materi belum tersimpan di ' +
+    'server — tersimpan saat Generate atau Simpan.');
+});
+$('btn-kisi-contoh').addEventListener('click', function () {
+  $('kisi-materi').value = KISI_CONTOH_;
+  kisiKeadaan_.contoh = true;
+  kisiKeadaan_.diketik = false;
+  $('kisi-ditinggalkan').innerHTML = '';
+  pesan('kisi-pesan', 'Contoh materi Bahasa Jepang kelas X ' +
+    'terisi. Ganti dengan materi mapel Anda (satu per baris), ' +
+    'lalu tekan Generate Deskripsi.', true);
+});
+$('btn-kisi-generate').addEventListener('click', function () {
+  var materi = $('kisi-materi').value;
+  var hasil = kisiSusunDeskripsi_(materi);
+  if (!hasil.ok) {
+    pesan('kisi-pesan', hasil.pesan, false);
+    return;
+  }
+  kisiTerapkanRentang_(hasil.rentang);
+  var tinggal = hasil.rentang.map(function (r) {
+    return '<div>Rentang ' + r.dari + '–' + r.sampai + ': ' +
+      r.terpilih.length + ' materi terpakai' +
+      (r.ditinggalkan.length
+        ? ', ' + r.ditinggalkan.length + ' ditinggalkan karena ' +
+          'tidak muat (' +
+          r.ditinggalkan.map(esc).join('; ') + ')'
+        : ', semua materi muat') + '.</div>';
+  }).join('');
+  if (hasil.duplikat) {
+    tinggal += '<div>' + hasil.duplikat +
+      ' baris materi yang sama persis hanya diambil sekali.</div>';
+  }
+  $('kisi-ditinggalkan').innerHTML = tinggal;
+  kisiSegarkanTampilan_();
+  var dasarPesan = 'Deskripsi terisi di editor rentang di ' +
+    'bawah — BELUM tersimpan. Periksa atau sunting, lalu ' +
+    'tekan Simpan di bawah.';
+  var btn = $('btn-kisi-generate');
+  if (!tombolMulai_(btn, 'Menyimpan materi…')) {
+    pesan('kisi-pesan', dasarPesan, true);
+    return;
+  }
+  kisiSimpanMateriKeServer_(materi.trim()).then(function (h) {
+    tombolSelesai_(btn);
+    pesan('kisi-pesan', dasarPesan + (h.ok
+      ? ' Daftar materi tersimpan di server.'
+      : ' Daftar materi GAGAL tersimpan di server (' + h.pesan +
+        ') — tekan Generate atau Simpan lagi untuk mencoba ' +
+        'lagi.'), h.ok);
+  });
+});
 </script>
 <script>
 // ---------- wali kelas: daftar & hub rombel ----------
