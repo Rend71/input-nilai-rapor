@@ -471,6 +471,12 @@ input.nilai.salah{border-color:var(--error);color:var(--error)}
   padding:12px;border-top:1px solid var(--high)}
 .form-tambah .baris2{display:grid;grid-template-columns:1fr 92px;
   gap:8px}
+.form-tambah .baris-jumlah{display:grid;
+  grid-template-columns:1fr 92px;gap:8px;align-items:end}
+.form-tambah .baris-jumlah input[type="number"]{height:48px;
+  border:1px solid var(--garis);border-radius:8px;padding:0 8px;
+  font-size:15px;background:#fff;width:100%}
+.absen-rentang{font-size:13px;line-height:18px;color:var(--redup)}
 .form-tambah input[type="date"],.form-tambah select{
   height:48px;border:1px solid var(--garis);border-radius:8px;
   padding:0 10px;font-size:16px;background:#fff;width:100%}
@@ -997,6 +1003,13 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
             <option value="I">I — Izin</option>
             <option value="TK">TK — Tanpa Keterangan</option>
           </select>
+        </div>
+        <div class="baris-jumlah">
+          <div class="absen-rentang" id="absen-rentang"></div>
+          <div>
+            <label class="lbl" for="absen-jumlah" style="margin:0">Jumlah hari</label>
+            <input id="absen-jumlah" type="number" min="1" max="30" step="1" value="1" inputmode="numeric">
+          </div>
         </div>
         <button id="btn-absen-tambah" class="tombol rangka" type="button">+ Tambah Entri</button>
         <div style="margin-top:8px"><button id="btn-surat-baru" class="tombol rangka kecil" type="button"><span class="msr k16">attach_file</span>Unggah Surat untuk Entri Baru</button> <span id="surat-baru-status" class="surat-status"></span></div>
@@ -2619,6 +2632,39 @@ function tanggalIndo_(iso) {
   var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
   return m ? m[3] + '/' + m[2] + '/' + m[1] : '';
 }
+// Rentang ketidakhadiran: satu isian jumlah hari menjadi entri
+// per tanggal kalender berurutan (akhir pekan/libur ikut terhitung,
+// tidak dilompati). Tanggal digeser dengan aritmetika UTC supaya
+// tidak bergeser karena zona waktu perangkat.
+function tanggalGeser_(iso, hari) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  if (!m) return '';
+  var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3] + hari));
+  function dua(n) { return (n < 10 ? '0' : '') + n; }
+  return d.getUTCFullYear() + '-' + dua(d.getUTCMonth() + 1) +
+    '-' + dua(d.getUTCDate());
+}
+function jumlahHariAbsen_(nilai) {
+  var n = Math.floor(Number(nilai));
+  if (!isFinite(n) || n < 1) return 0;
+  return Math.min(n, 30);
+}
+function rentangAbsen_(tanggal, jumlah) {
+  var keluar = [];
+  for (var i = 0; i < jumlah; i++) keluar.push(tanggalGeser_(tanggal, i));
+  return keluar;
+}
+function pratinjauRentangAbsen_() {
+  var el = $('absen-rentang');
+  if (!el) return;
+  var tanggal = $('absen-tanggal').value;
+  var jumlah = jumlahHariAbsen_($('absen-jumlah').value);
+  if (!tanggal || !jumlah) { el.textContent = ''; return; }
+  el.textContent = jumlah === 1
+    ? '1 hari: ' + tanggalIndo_(tanggal)
+    : jumlah + ' hari: ' + tanggalIndo_(tanggal) + ' s.d. ' +
+      tanggalIndo_(tanggalGeser_(tanggal, jumlah - 1));
+}
 function bukaAbsen() {
   var w = S.wali;
   S.absenEdits = (w.absenEntri || []).map(function (e) {
@@ -2686,6 +2732,7 @@ function renderAbsen(segar) {
     });
   });
   renderRekapAbsen_();
+  pratinjauRentangAbsen_();
   if (segar) {
     tetapkanDasar('absen');
     cekDraf('absen');
@@ -2718,28 +2765,45 @@ function renderRekapAbsen_() {
         '</td><td>' + r.I + '</td><td>' + r.A + '</td></tr>';
     }).join('') + '</table>' : '';
 }
+['absen-tanggal', 'absen-jumlah'].forEach(function (id) {
+  $(id).addEventListener('input', pratinjauRentangAbsen_);
+  $(id).addEventListener('change', pratinjauRentangAbsen_);
+});
 $('btn-absen-tambah').addEventListener('click', function () {
   var nis = $('absen-murid').value;
   var tanggal = $('absen-tanggal').value;
   var ket = $('absen-ket').value;
+  var jumlah = jumlahHariAbsen_($('absen-jumlah').value);
   if (!nis || !tanggal) {
     pesan('absen-pesan', 'Pilih murid dan tanggal dulu.', false);
     return;
   }
-  var ganda = S.absenEdits.some(function (e) {
-    return e.nis === nis && e.tanggal === tanggal;
-  });
-  if (ganda) {
-    pesan('absen-pesan', 'Murid ini sudah punya entri pada tanggal itu — satu keterangan per tanggal.', false);
+  if (!jumlah) {
+    pesan('absen-pesan', 'Jumlah hari harus 1 sampai 30.', false);
     return;
   }
+  $('absen-jumlah').value = jumlah;
   var m = (S.wali.murid || []).filter(function (x) { return x.nis === nis; })[0];
-  S.absenEdits.push({ nis: nis, nama: m ? m.nama : nis,
-    tanggal: tanggal, ket: ket, idSurat: S.suratBaruId || '' });
-  S.suratBaruId = '';
-  $('surat-baru-status').textContent = '';
-  renderAbsen(false);
-  tetapkanUlangAbsen_();
+  var ditambah = 0, dilewati = 0;
+  rentangAbsen_(tanggal, jumlah).forEach(function (tgl) {
+    var ganda = S.absenEdits.some(function (e) {
+      return e.nis === nis && e.tanggal === tgl;
+    });
+    if (ganda) { dilewati++; return; }
+    S.absenEdits.push({ nis: nis, nama: m ? m.nama : nis,
+      tanggal: tgl, ket: ket, idSurat: S.suratBaruId || '' });
+    ditambah++;
+  });
+  if (ditambah) {
+    S.suratBaruId = '';
+    $('surat-baru-status').textContent = '';
+    renderAbsen(false);
+    tetapkanUlangAbsen_();
+  }
+  pesan('absen-pesan',
+    ditambah + ' entri ditambah' +
+    (dilewati ? ', ' + dilewati + ' dilewati karena tanggalnya sudah ada entri' : '') +
+    '. Tekan Simpan untuk menyimpan.', ditambah > 0);
 });
 function kumpulkanAbsen_() {
   return JSON.stringify(S.absenEdits.map(function (e) {
