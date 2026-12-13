@@ -370,8 +370,20 @@ input.nilai.salah{border-color:var(--error);color:var(--error)}
   flex:none}
 /* ---------- ambil dari kisi-kisi (v0.7.13) ---------- */
 #btn-kisi-buka{margin:0 0 12px}
-.kisi-judul{font-size:16px;line-height:24px;font-weight:600;
-  color:var(--primary);margin-bottom:4px}
+.kisi-kepala{display:flex;align-items:center;gap:12px;
+  position:sticky;top:8px;z-index:5;background:var(--card);
+  padding:4px 0 8px}
+.kisi-judul{flex:1;min-width:0;font-size:16px;line-height:24px;
+  font-weight:600;color:var(--primary);margin:0}
+#btn-kisi-tutup{flex:none;width:52px;height:52px;min-width:52px;
+  border:3px solid #7f0000;border-radius:14px;background:#d32f2f;
+  color:#fff;font-size:34px;font-weight:800;line-height:1;
+  cursor:pointer;box-shadow:0 3px 10px rgba(211,47,47,.45);
+  display:flex;align-items:center;justify-content:center;padding:0}
+#btn-kisi-tutup:active{background:#b71c1c;transform:scale(.96)}
+#btn-kisi-tutup:focus-visible{outline:3px solid #ff8a80;
+  outline-offset:2px}
+#btn-kisi-batal{border-color:#d32f2f;color:#b71c1c;font-weight:700}
 .kisi-subjudul{font-size:14px;line-height:20px;font-weight:600;
   color:var(--primary);margin:16px 0 4px}
 #kisi-materi{min-height:150px}
@@ -899,13 +911,17 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
     <div id="deskripsi-pesan" class="pesan"></div>
     <button id="btn-kisi-buka" class="tombol rangka tombol-blok" type="button" aria-expanded="false" aria-controls="panel-kisi">Ambil dari Kisi-Kisi</button>
     <div id="panel-kisi" class="kartu sembunyi">
-      <h2 class="kisi-judul">Ambil dari Kisi-Kisi</h2>
+      <div class="kisi-kepala">
+        <h2 class="kisi-judul">Ambil dari Kisi-Kisi</h2>
+        <button id="btn-kisi-tutup" type="button" aria-label="Tutup panel Ambil dari Kisi-Kisi" title="Tutup">&times;</button>
+      </div>
       <p class="t-body-sm">Tempel daftar materi dari kisi-kisi Anda, <b>satu materi per baris</b> sebagai frasa singkat (mis. &ldquo;hiragana&rdquo;, bukan kalimat &ldquo;siswa dapat&hellip;&rdquo;). Generate menyusun 3 rentang: 85&ndash;100 <i>Menguasai&hellip;</i>, 80&ndash;84 <i>Memahami&hellip;</i>, 0&ndash;79 <i>Mulai menunjukkan pemahaman&hellip;</i> &mdash; tiap teks maksimal 110 karakter agar muat 3 baris di rapor; materi yang tidak muat ditinggalkan dan dilaporkan. Hasilnya mengisi editor rentang di bawah dan <b>belum tersimpan</b> &mdash; periksa atau sunting dulu, lalu tekan <b>Simpan</b> di bawah. Daftar materinya sendiri tersimpan di server saat Generate (dan saat Simpan bila Anda mengubahnya sesudah itu), agar tidak perlu menempel ulang.</p>
       <label class="lbl" for="kisi-materi" style="margin-top:12px">Daftar materi (satu per baris)</label>
       <textarea id="kisi-materi" class="catatan" placeholder="aisatsu dan respon standar&#10;hiragana&#10;transliterasi romaji ke hiragana"></textarea>
       <div id="kisi-status" class="ket-kecil kisi-status"></div>
       <div class="kisi-aksi">
         <button id="btn-kisi-contoh" class="tombol rangka" type="button">Contoh</button>
+        <button id="btn-kisi-batal" class="tombol rangka" type="button">Batalkan</button>
         <button id="btn-kisi-generate" class="tombol" type="button">Generate Deskripsi</button>
       </div>
       <div id="kisi-pesan" class="pesan"></div>
@@ -2655,6 +2671,13 @@ function kisiSimpanBilaPerlu_() {
     return { dicoba: true, ok: h.ok, pesan: h.pesan };
   });
 }
+function kisiTutupPanel_() {
+  $('panel-kisi').classList.add('sembunyi');
+  var buka = $('btn-kisi-buka');
+  buka.setAttribute('aria-expanded', 'false');
+  buka.focus();
+  buka.scrollIntoView({ block: 'center' });
+}
 $('btn-kisi-buka').addEventListener('click', function () {
   var panel = $('panel-kisi');
   var buka = panel.classList.contains('sembunyi');
@@ -2662,6 +2685,8 @@ $('btn-kisi-buka').addEventListener('click', function () {
   this.setAttribute('aria-expanded', buka ? 'true' : 'false');
   if (buka) kisiSegarkanTampilan_();
 });
+$('btn-kisi-tutup').addEventListener('click', kisiTutupPanel_);
+$('btn-kisi-batal').addEventListener('click', kisiTutupPanel_);
 $('kisi-materi').addEventListener('input', function () {
   kisiKeadaan_.diketik = true;
   kisiKeadaan_.contoh = false;
