@@ -1007,7 +1007,7 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
         <div class="baris-jumlah">
           <div class="absen-rentang" id="absen-rentang"></div>
           <div>
-            <label class="lbl" for="absen-jumlah" style="margin:0">Jumlah hari</label>
+            <label class="lbl" for="absen-jumlah" style="margin:0">Jumlah hari sekolah</label>
             <input id="absen-jumlah" type="number" min="1" max="30" step="1" value="1" inputmode="numeric">
           </div>
         </div>
@@ -2632,10 +2632,12 @@ function tanggalIndo_(iso) {
   var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
   return m ? m[3] + '/' + m[2] + '/' + m[1] : '';
 }
-// Rentang ketidakhadiran: satu isian jumlah hari menjadi entri
-// per tanggal kalender berurutan (akhir pekan/libur ikut terhitung,
-// tidak dilompati). Tanggal digeser dengan aritmetika UTC supaya
-// tidak bergeser karena zona waktu perangkat.
+// Rentang ketidakhadiran: satu isian jumlah hari sekolah menjadi
+// entri per hari sekolah Senin-Jumat; Sabtu-Minggu dilompati dan
+// tanggal mulai yang jatuh akhir pekan digeser ke Senin berikutnya.
+// Libur nasional/kaldik tidak dilompati (daftar libur tidak ada di
+// klien). Tanggal digeser dengan aritmetika UTC supaya tidak
+// bergeser karena zona waktu perangkat.
 function tanggalGeser_(iso, hari) {
   var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
   if (!m) return '';
@@ -2644,6 +2646,17 @@ function tanggalGeser_(iso, hari) {
   return d.getUTCFullYear() + '-' + dua(d.getUTCMonth() + 1) +
     '-' + dua(d.getUTCDate());
 }
+function hariDalamSeminggu_(iso) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  if (!m) return -1;
+  return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay();
+}
+function geserKeHariSekolah_(iso) {
+  var hari = hariDalamSeminggu_(iso);
+  if (hari === 6) return tanggalGeser_(iso, 2); // Sabtu -> Senin
+  if (hari === 0) return tanggalGeser_(iso, 1); // Minggu -> Senin
+  return iso;
+}
 function jumlahHariAbsen_(nilai) {
   var n = Math.floor(Number(nilai));
   if (!isFinite(n) || n < 1) return 0;
@@ -2651,7 +2664,11 @@ function jumlahHariAbsen_(nilai) {
 }
 function rentangAbsen_(tanggal, jumlah) {
   var keluar = [];
-  for (var i = 0; i < jumlah; i++) keluar.push(tanggalGeser_(tanggal, i));
+  var kini = geserKeHariSekolah_(tanggal);
+  while (kini && keluar.length < jumlah) {
+    keluar.push(kini);
+    kini = geserKeHariSekolah_(tanggalGeser_(kini, 1));
+  }
   return keluar;
 }
 function pratinjauRentangAbsen_() {
@@ -2660,10 +2677,18 @@ function pratinjauRentangAbsen_() {
   var tanggal = $('absen-tanggal').value;
   var jumlah = jumlahHariAbsen_($('absen-jumlah').value);
   if (!tanggal || !jumlah) { el.textContent = ''; return; }
-  el.textContent = jumlah === 1
-    ? '1 hari: ' + tanggalIndo_(tanggal)
-    : jumlah + ' hari: ' + tanggalIndo_(tanggal) + ' s.d. ' +
-      tanggalIndo_(tanggalGeser_(tanggal, jumlah - 1));
+  var rentang = rentangAbsen_(tanggal, jumlah);
+  var teks = jumlah === 1
+    ? '1 hari sekolah: ' + tanggalIndo_(rentang[0])
+    : jumlah + ' hari sekolah: ' + tanggalIndo_(rentang[0]) +
+      ' s.d. ' + tanggalIndo_(rentang[rentang.length - 1]);
+  if (rentang[0] !== tanggal) {
+    var namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis',
+      'Jumat', 'Sabtu'][hariDalamSeminggu_(tanggal)];
+    teks += ' (mulai digeser dari ' + namaHari + ' ' +
+      tanggalIndo_(tanggal) + ')';
+  }
+  el.textContent = teks;
 }
 function bukaAbsen() {
   var w = S.wali;
@@ -2779,7 +2804,7 @@ $('btn-absen-tambah').addEventListener('click', function () {
     return;
   }
   if (!jumlah) {
-    pesan('absen-pesan', 'Jumlah hari harus 1 sampai 30.', false);
+    pesan('absen-pesan', 'Jumlah hari sekolah harus 1 sampai 30.', false);
     return;
   }
   $('absen-jumlah').value = jumlah;
