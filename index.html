@@ -442,12 +442,18 @@ input.nilai.salah{border-color:var(--error);color:var(--error)}
 .baris-absen{display:flex;gap:8px;align-items:flex-start;
   padding:12px;border-top:1px solid var(--high)}
 .baris-absen .tumbuh{flex:1;min-width:0}
-.baris-absen .nama-absen{font-size:14px;line-height:20px;
-  font-weight:600;color:var(--teks)}
+.baris-absen .nama-absen{display:block;font-size:14px;line-height:20px;
+  font-weight:600;color:var(--teks);overflow-wrap:break-word}
+.baris-absen .ab-aksi{display:flex;align-items:center;gap:8px;
+  flex-wrap:wrap;margin-top:6px}
+.baris-absen .ab-aksi .lencana-surat{margin-left:0}
+.baris-absen .ab-aksi .ab-surat{margin-top:0}
 .baris-absen .kontrol{display:flex;gap:8px;margin-top:8px}
 .baris-absen .kontrol input[type="date"]{flex:1;min-width:0;
   height:44px;border:1px solid var(--garis);border-radius:8px;
   padding:0 8px;font-size:15px;background:#fff}
+.baris-absen .ab-tanggal-teks{align-self:center;font-size:13px;
+  font-weight:600;color:var(--redup);white-space:nowrap}
 .baris-absen .kontrol select{width:92px;flex:none;height:44px;
   border:1px solid var(--garis);border-radius:8px;padding:0 8px;
   font-size:15px;background:#fff}
@@ -1028,7 +1034,7 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
         <table class="tabel tabel-ekstra" id="ekstra-nilai-tabel"></table>
       </div>
     </div>
-    <div class="petunjuk">Geser tabel ke samping untuk melihat semua ekstra.</div>
+    <div class="petunjuk">Geser tabel ke samping untuk melihat semua ekstra. Nilai boleh angka 0–100 atau label teks, mis. BAIK.</div>
     <div class="bilah-simpan">
       <div class="dalam">
         <span class="status-simpan" data-status="ekstra-nilai"></span>
@@ -2606,6 +2612,13 @@ function simpanDesk_() {
 $('btn-deskkarakter-simpan').addEventListener('click', simpanDesk_);
 
 // ---------- ketidakhadiran ----------
+// Tampil tanggal Indonesia dd/mm/yyyy (nilai simpan tetap
+// yyyy-mm-dd dari input type=date; pemilih bawaan peramban
+// mengikuti locale perangkat dan tidak bisa dipaksa).
+function tanggalIndo_(iso) {
+  var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+  return m ? m[3] + '/' + m[2] + '/' + m[1] : '';
+}
 function bukaAbsen() {
   var w = S.wali;
   S.absenEdits = (w.absenEntri || []).map(function (e) {
@@ -2628,11 +2641,13 @@ function renderAbsen(segar) {
   $('absen-baris').innerHTML = urut.map(function (e) {
     var idx = S.absenEdits.indexOf(e);
     return '<div class="baris-absen"><div class="tumbuh">' +
-      '<span class="nama-absen">' + esc(e.nama) + '</span>' +
+      '<div class="nama-absen">' + esc(e.nama) + '</div>' +
+      '<div class="ab-aksi">' +
       (e.idSurat ? '<span class="lencana-surat"><span class="msr k16">attach_file</span>Surat terlampir</span>' : '') +
-      '<button class="tombol rangka kecil ab-surat" type="button" data-idx="' + idx + '"><span class="msr k16">attach_file</span>' + (e.idSurat ? 'Ganti Surat' : 'Unggah Surat') + '</button>' +
+      '<button class="tombol rangka kecil ab-surat" type="button" data-idx="' + idx + '"><span class="msr k16">attach_file</span>' + (e.idSurat ? 'Ganti Surat' : 'Unggah Surat') + '</button></div>' +
       '<div class="kontrol">' +
-      '<input type="date" class="ab-tanggal" data-idx="' + idx + '" value="' + esc(e.tanggal) + '">' +
+      '<input type="date" class="ab-tanggal" data-idx="' + idx + '" value="' + esc(e.tanggal) + '" lang="id">' +
+      '<span class="ab-tanggal-teks" data-idx="' + idx + '">' + tanggalIndo_(e.tanggal) + '</span>' +
       '<select class="ab-ket" data-idx="' + idx + '">' +
       ['S', 'I', 'TK'].map(function (k) {
         return '<option value="' + k + '"' +
@@ -2644,6 +2659,9 @@ function renderAbsen(segar) {
   document.querySelectorAll('.ab-tanggal').forEach(function (inp) {
     inp.addEventListener('change', function () {
       S.absenEdits[Number(inp.dataset.idx)].tanggal = inp.value;
+      var teksTgl = document.querySelector(
+        '.ab-tanggal-teks[data-idx="' + inp.dataset.idx + '"]');
+      if (teksTgl) teksTgl.textContent = tanggalIndo_(inp.value);
       tulisDraf('absen');
     });
   });
@@ -2912,12 +2930,14 @@ function simpanEkstraNilai_() {
     var v = inp.value.trim();
     if (v !== '') {
       var n = Number(v.replace(',', '.'));
-      if (!isFinite(n) || n < 0 || n > 100) salah = v;
+      // Angka 0-100 atau label teks (mis. BAIK) sama-sama sah.
+      if ((!isFinite(n) || n < 0 || n > 100) &&
+          !/^[A-Za-z][A-Za-z ]{1,19}$/.test(v)) salah = v;
     }
     entri.push({ nis: inp.dataset.nis, kode: inp.dataset.kode, nilai: v });
   });
   if (salah) {
-    pesan('ekstra-pesan', 'Nilai ekstra harus 0–100. Perbaiki dulu — tidak ada yang disimpan.', false);
+    pesan('ekstra-pesan', 'Nilai ekstra harus 0–100 atau label teks (mis. BAIK). Perbaiki dulu — tidak ada yang disimpan.', false);
     return Promise.resolve(false);
   }
   var btn = $('btn-ekstra-nilai-simpan');
