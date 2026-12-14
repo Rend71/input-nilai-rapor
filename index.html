@@ -471,6 +471,15 @@ input.nilai.salah{border-color:var(--error);color:var(--error)}
   color:var(--redup);margin-bottom:8px}
 .kartu-murid .kar-pratinjau{font-size:14px;line-height:20px;
   color:var(--redup);margin:0}
+.kartu-murid .kar-pratinjau b{color:var(--teks)}
+.lencana-sinkron{font-size:12px;line-height:16px;font-weight:600;
+  border-radius:8px;padding:6px 8px;margin:0 0 8px}
+.lencana-sinkron.ok{background:rgba(137,245,231,.5);
+  color:var(--on-teal-cont)}
+.lencana-sinkron.tunggu{background:var(--low);color:var(--primary2)}
+.lencana-sinkron.konflik{background:var(--error-cont);
+  color:var(--on-error-cont)}
+.lencana-sinkron.sembunyi-lencana{display:none}
 
 /* ---------- ketidakhadiran ---------- */
 .bar-tambah{display:flex;align-items:center;
@@ -1119,7 +1128,7 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
   <section id="v-deskkarakter" class="laman ada-simpan sembunyi">
     <button class="kembali" type="button" data-nav="rombel"><span class="msr k20">arrow_back</span>Kembali</button>
     <h1 class="t-headline-md blok" style="margin-top:16px">Deskripsi Karakter</h1>
-    <div class="t-body-sm blok">Pilih satu deskripsi untuk tiap murid dari 5 nilai utama.</div>
+    <div class="t-body-sm blok">Pilih satu deskripsi untuk tiap murid dari 5 nilai utama. Pilihan ini tersinkron otomatis dengan Catatan Perkembangan Karakter.</div>
     <div id="deskkarakter-pesan" class="pesan"></div>
     <div id="deskkarakter-daftar"></div>
     <div class="bilah-simpan">
@@ -2934,17 +2943,102 @@ function pratinjauKarakter_(w, nomor) {
     'Pilih satu kelemahan yang paling perlu ditingkatkan, ' +
     'atau 6 bila kelima nilai utama sudah dijalankan.';
 }
+// v0.7.16 sinkron dua arah Deskripsi Karakter <-> Catatan
+// Perkembangan Karakter: pilihan 1-6 yang sama di kedua laman.
+// Server menyajikan sinkronNomor (pilihan efektif) +
+// sinkronSumber per murid; simpan dari laman mana pun menulis
+// kedua sisi + CA berkas. Penanda di bawah menampilkan keadaan
+// itu apa adanya — pilihan lama satu sisi tidak disembunyikan.
+function namaKarakter_(w, nomor) {
+  var p = (w.karakterPilihan || []).filter(function (x) {
+    return String(x.nomor) === String(nomor);
+  })[0];
+  return p ? p.nomor + ' — ' + p.nama : String(nomor || '');
+}
+function sinkronNomorMurid_(m) {
+  if (m.sinkronNomor !== undefined && m.sinkronNomor !== '') {
+    return m.sinkronNomor;
+  }
+  return m.karakterNomor || m.deskKarakter || '';
+}
+function lencanaSinkron_(w, m, sisi) {
+  var lain = sisi === 'catatan' ? 'Deskripsi Karakter' :
+    'Catatan Perkembangan Karakter';
+  if (m.sinkronSumber === 'tersinkron') {
+    return { teks: 'Tersinkron dengan ' + lain, kelas: 'ok' };
+  }
+  if (m.sinkronSumber === 'deskripsi') {
+    return { teks: sisi === 'catatan' ?
+      'Dari Deskripsi Karakter — tekan Simpan agar mengalir ' +
+        'ke rapor' :
+      'Belum mengalir ke Catatan Perkembangan Karakter — ' +
+        'tekan Simpan untuk menyinkronkan', kelas: 'tunggu' };
+  }
+  if (m.sinkronSumber === 'catatan') {
+    return { teks: sisi === 'deskripsi' ?
+      'Dari Catatan Perkembangan Karakter — tekan Simpan agar ' +
+        'Deskripsi Karakter ikut tersinkron' :
+      'Belum tersinkron ke Deskripsi Karakter — tekan Simpan ' +
+        'untuk menyinkronkan', kelas: 'tunggu' };
+  }
+  if (m.sinkronSumber === 'konflik') {
+    var k = m.sinkronKonflik || {};
+    return { teks: 'Belum tersinkron: Catatan Perkembangan ' +
+      'Karakter ' + namaKarakter_(w, k.catatan) +
+      ', Deskripsi Karakter ' + namaKarakter_(w, k.deskripsi) +
+      '. Pilihan yang tampil mengikuti Catatan; periksa lalu ' +
+      'tekan Simpan untuk menyamakan keduanya.',
+      kelas: 'konflik' };
+  }
+  return null;
+}
+function lencanaSinkronHtml_(w, m, sisi) {
+  var l = lencanaSinkron_(w, m, sisi);
+  return '<div class="lencana-sinkron ' +
+    (l ? l.kelas : 'sembunyi-lencana') + '" data-nis="' +
+    esc(m.nis) + '">' + esc(l ? l.teks : '') + '</div>';
+}
+function muridWali_(nis) {
+  return (S.wali.murid || []).filter(function (m) {
+    return String(m.nis) === String(nis);
+  })[0] || {};
+}
+function segarkanLencanaSinkron_(daftarId, sisi, nis, nilaiBaru) {
+  var el = document.querySelector(
+    '#' + daftarId + ' .lencana-sinkron[data-nis="' + nis + '"]');
+  if (!el) return;
+  var m = muridWali_(nis);
+  if (String(nilaiBaru) !== String(sinkronNomorMurid_(m))) {
+    el.className = 'lencana-sinkron tunggu';
+    el.textContent = 'Berubah — akan tersinkron ke ' +
+      (sisi === 'catatan' ? 'Deskripsi Karakter' :
+        'Catatan Perkembangan Karakter') +
+      ' saat Simpan ditekan';
+    return;
+  }
+  var l = lencanaSinkron_(S.wali, m, sisi);
+  el.className = 'lencana-sinkron ' +
+    (l ? l.kelas : 'sembunyi-lencana');
+  el.textContent = l ? l.teks : '';
+}
 function renderKarakter_() {
   var w = S.wali;
-  $('catatan-daftar').innerHTML = w.murid.map(function (m) {
+  $('catatan-daftar').innerHTML =
+    '<div class="pesan info">Pilihan di laman ini tersinkron ' +
+    'otomatis dengan laman Deskripsi Karakter: mengubah dan ' +
+    'menyimpan di sini mengubah Deskripsi Karakter juga, dan ' +
+    'sebaliknya.</div>' +
+    w.murid.map(function (m) {
     return '<div class="kartu kartu-murid"><b class="nama">' +
       '<span class="nama-tampil">' + esc(m.nama) + '</span></b>' +
       '<div class="rekap-kecil">Ketidakhadiran: S ' + esc(m.rekap.S) +
       ' • I ' + esc(m.rekap.I) + ' • A ' + esc(m.rekap.A) + '</div>' +
+      lencanaSinkronHtml_(w, m, 'catatan') +
       '<select class="masukan kar" data-nis="' + esc(m.nis) + '">' +
-      opsiKarakter_(w, m.karakterNomor) + '</select>' +
+      opsiKarakter_(w, sinkronNomorMurid_(m)) + '</select>' +
       '<p class="kar-pratinjau" data-nis="' + esc(m.nis) + '">' +
-      esc(pratinjauKarakter_(w, m.karakterNomor)) + '</p></div>';
+      esc(pratinjauKarakter_(w, sinkronNomorMurid_(m))) +
+      '</p></div>';
   }).join('');
   document.querySelectorAll('#catatan-daftar select.kar')
     .forEach(function (sel) {
@@ -2953,6 +3047,8 @@ function renderKarakter_() {
           '#catatan-daftar .kar-pratinjau[data-nis="' +
           sel.dataset.nis + '"]');
         if (p) p.textContent = pratinjauKarakter_(w, sel.value);
+        segarkanLencanaSinkron_('catatan-daftar', 'catatan',
+          sel.dataset.nis, sel.value);
         tulisDraf('catatan');
       });
     });
@@ -3019,21 +3115,44 @@ function renderDeskKarakter() {
         ' (perlu ditingkatkan)</option>';
     }).join('') +
     '<option value="6">Sudah baik pada kelima nilai utama</option>';
-  $('deskkarakter-daftar').innerHTML = w.murid.map(function (m) {
+  $('deskkarakter-daftar').innerHTML =
+    '<div class="pesan info">Pilihan di laman ini tersinkron ' +
+    'otomatis dengan Catatan Perkembangan Karakter yang ' +
+    'tercetak di rapor: mengubah dan menyimpan di sini ' +
+    'mengubah catatan itu juga, dan sebaliknya.</div>' +
+    w.murid.map(function (m) {
     return '<div class="kartu kartu-murid"><b class="nama">' +
       '<span class="nama-tampil">' + esc(m.nama) + '</span></b>' +
+      lencanaSinkronHtml_(w, m, 'deskripsi') +
       '<select class="masukan dk" data-nis="' + esc(m.nis) + '">' +
-      opsi + '</select></div>';
+      opsi + '</select>' +
+      '<p class="kar-pratinjau" data-nis="' + esc(m.nis) + '">' +
+      '<b>Catatan Perkembangan Karakter yang tercetak:</b> ' +
+      esc(pratinjauKarakter_(w, sinkronNomorMurid_(m))) +
+      '</p></div>';
   }).join('');
   w.murid.forEach(function (m) {
-    if (m.deskKarakter) {
+    var nomor = sinkronNomorMurid_(m);
+    if (nomor) {
       var sel = document.querySelector(
         '#deskkarakter-daftar .dk[data-nis="' + m.nis + '"]');
-      if (sel) sel.value = m.deskKarakter;
+      if (sel) sel.value = nomor;
     }
   });
   document.querySelectorAll('#deskkarakter-daftar .dk').forEach(function (sel) {
-    sel.addEventListener('change', function () { tulisDraf('deskkarakter'); });
+    sel.addEventListener('change', function () {
+      var p = document.querySelector(
+        '#deskkarakter-daftar .kar-pratinjau[data-nis="' +
+        sel.dataset.nis + '"]');
+      if (p) {
+        p.innerHTML =
+          '<b>Catatan Perkembangan Karakter yang tercetak:</b> ' +
+          esc(pratinjauKarakter_(w, sel.value));
+      }
+      segarkanLencanaSinkron_('deskkarakter-daftar', 'deskripsi',
+        sel.dataset.nis, sel.value);
+      tulisDraf('deskkarakter');
+    });
   });
   pesanReset_('deskkarakter-pesan');
   tetapkanDasar('deskkarakter');
@@ -3634,6 +3753,8 @@ daftarEdit('catatan', {
           var p = document.querySelector(
             '#catatan-daftar .kar-pratinjau[data-nis="' + e.nis + '"]');
           if (p) p.textContent = pratinjauKarakter_(S.wali, sel.value);
+          segarkanLencanaSinkron_('catatan-daftar', 'catatan',
+            e.nis, sel.value);
         }
         return;
       }
@@ -3655,7 +3776,19 @@ daftarEdit('deskkarakter', {
     JSON.parse(mentah).forEach(function (e) {
       var sel = document.querySelector(
         '#deskkarakter-daftar .dk[data-nis="' + e.nis + '"]');
-      if (sel) sel.value = e.isi;
+      if (sel) {
+        sel.value = e.isi;
+        var p = document.querySelector(
+          '#deskkarakter-daftar .kar-pratinjau[data-nis="' +
+          e.nis + '"]');
+        if (p) {
+          p.innerHTML =
+            '<b>Catatan Perkembangan Karakter yang tercetak:</b> ' +
+            esc(pratinjauKarakter_(S.wali, sel.value));
+        }
+        segarkanLencanaSinkron_('deskkarakter-daftar',
+          'deskripsi', e.nis, sel.value);
+      }
     });
   },
   simpan: simpanDesk_
