@@ -77,6 +77,7 @@ h1,h2,h3,p{margin:0}
   text-align:center}
 .login-kartu .sub2{font-size:13px;color:var(--redup);margin-bottom:16px;
   text-align:center}
+#form-login{margin:0}
 .sandi{position:relative}
 .sandi .masukan{padding-right:52px}
 .sandi button{position:absolute;right:4px;top:0;height:44px;width:44px;
@@ -772,17 +773,19 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
       <div class="sub1">SMK Kristen 2 Klaten</div>
       <div class="sub2">TA. 2026/2027</div>
       <div id="login-pesan" class="pesan"></div>
+      <form id="form-login" autocomplete="on">
       <label class="lbl" for="in-kode">Kode Guru</label>
-      <input id="in-kode" class="masukan" type="text"
+      <input id="in-kode" name="username" class="masukan" type="text"
         autocomplete="username" autocapitalize="characters">
       <label class="lbl" for="in-sandi">Kata Sandi</label>
       <div class="sandi">
-        <input id="in-sandi" class="masukan" type="password"
-          autocomplete="current-password">
+        <input id="in-sandi" name="password" class="masukan" type="password"
+          autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false">
         <button id="btn-mata" type="button" aria-label="Lihat kata sandi"><span class="msr k20">visibility_off</span></button>
       </div>
       <label class="ingat"><input id="in-ingat" type="checkbox"> Ingat saya</label>
-      <button id="btn-masuk" class="tombol tombol-blok" type="button">Masuk</button>
+      <button id="btn-masuk" class="tombol tombol-blok" type="submit">Masuk</button>
+      </form>
       <div id="api-status" class="api-status"><span class="putar kecil" aria-hidden="true"></span>Memeriksa sambungan ke server…</div>
     </div>
   </div>
@@ -1224,11 +1227,11 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
       <p class="ket-kecil">Kata sandi ini berlaku untuk aplikasi Input Nilai Rapor dan SIAKAD — daftar akunnya satu. Sesudah diganti, sesi Anda di perangkat lain berakhir.</p>
       <div id="set-sandi-pesan" class="pesan"></div>
       <label class="lbl" for="set-sandi-lama">Kata sandi lama</label>
-      <input id="set-sandi-lama" class="masukan" type="password" autocomplete="current-password">
+      <div class="sandi"><input id="set-sandi-lama" class="masukan" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false"><button class="mata-sandi" type="button" data-sasaran="set-sandi-lama" aria-label="Lihat kata sandi"><span class="msr k20">visibility_off</span></button></div>
       <label class="lbl" for="set-sandi-baru">Kata sandi baru (minimal 8 karakter)</label>
-      <input id="set-sandi-baru" class="masukan" type="password" autocomplete="new-password">
+      <div class="sandi"><input id="set-sandi-baru" class="masukan" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"><button class="mata-sandi" type="button" data-sasaran="set-sandi-baru" aria-label="Lihat kata sandi"><span class="msr k20">visibility_off</span></button></div>
       <label class="lbl" for="set-sandi-baru2">Ulangi kata sandi baru</label>
-      <input id="set-sandi-baru2" class="masukan" type="password" autocomplete="new-password">
+      <div class="sandi"><input id="set-sandi-baru2" class="masukan" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"><button class="mata-sandi" type="button" data-sasaran="set-sandi-baru2" aria-label="Lihat kata sandi"><span class="msr k20">visibility_off</span></button></div>
       <button id="btn-ganti-sandi" class="tombol tombol-blok" type="button" style="margin-top:12px">Ganti Kata Sandi</button>
     </div>
     <div id="setting-admin" class="sembunyi">
@@ -1316,11 +1319,11 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
       <p id="sandi-gate-teks" class="t-body-sm sembunyi" style="margin-top:8px">Kata sandi Anda adalah kata sandi sementara. Ganti dulu sebelum melanjutkan — sesudah diganti, sesi di perangkat lain berakhir. Boleh juga ditunda lewat Nanti Saja; gerbang ini tampil lagi pada masuk berikutnya selama kata sandi belum diganti.</p>
       <div id="sandi-pesan" class="pesan"></div>
       <label class="lbl" for="sandi-lama">Kata sandi lama</label>
-      <input id="sandi-lama" class="masukan" type="password" autocomplete="current-password">
+      <div class="sandi"><input id="sandi-lama" class="masukan" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false"><button class="mata-sandi" type="button" data-sasaran="sandi-lama" aria-label="Lihat kata sandi"><span class="msr k20">visibility_off</span></button></div>
       <label class="lbl" for="sandi-baru">Kata sandi baru (minimal 8 karakter)</label>
-      <input id="sandi-baru" class="masukan" type="password" autocomplete="new-password">
+      <div class="sandi"><input id="sandi-baru" class="masukan" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"><button class="mata-sandi" type="button" data-sasaran="sandi-baru" aria-label="Lihat kata sandi"><span class="msr k20">visibility_off</span></button></div>
       <label class="lbl" for="sandi-baru2">Ulangi kata sandi baru</label>
-      <input id="sandi-baru2" class="masukan" type="password" autocomplete="new-password">
+      <div class="sandi"><input id="sandi-baru2" class="masukan" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false"><button class="mata-sandi" type="button" data-sasaran="sandi-baru2" aria-label="Lihat kata sandi"><span class="msr k20">visibility_off</span></button></div>
       <div class="dialog-aksi">
         <button id="sandi-kirim" class="tombol tombol-blok" type="button">Ganti Kata Sandi</button>
         <button id="sandi-nanti" class="tombol rangka tombol-blok sembunyi" type="button">Nanti Saja</button>
@@ -1379,6 +1382,7 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
 // via POST Content-Type text/plain berbadan JSON (application/json
 // gugur di preflight). Token sesi hanya di sessionStorage tab ini.
 // Tidak ada kredensial / nilai / data murid yang tertanam di berkas.
+var KLIEN_VERSI = '0.7.22';
 var EXEC_URL = 'https://script.google.com/macros/s/' +
   'AKfycbyxs25PYeahED_aSu3rFrHJdcijCFOrqv4DRWZSfVNiU311JOiioFrbVkyv-' +
   '_R5GYsp1Q/exec';
@@ -1564,28 +1568,26 @@ function tanganiAmplop_(json) {
   }
   return json;
 }
+// Baca lewat POST sejak v0.7.22 (uji auth bagian B): token
+// sesi tidak lagi bepergian di query string GET (tercatat di
+// riwayat peramban/log perantara). Nama apiGet dipertahankan
+// agar pemanggil tidak berubah; daftar putih GET server
+// dipertahankan satu rilis untuk klien statis lama yang
+// belum terbit ulang, lalu dicabut menyusul.
 function apiGet(aksi, params) {
-  var q = { api: '1', aksi: aksi };
-  if (S.token) q.token = S.token;
+  var badan = { aksi: aksi };
   Object.keys(params || {}).forEach(function (k) {
-    if (params[k] !== undefined && params[k] !== null) q[k] = params[k];
+    if (params[k] !== undefined && params[k] !== null) {
+      badan[k] = params[k];
+    }
   });
-  var qs = Object.keys(q).map(function (k) {
-    return encodeURIComponent(k) + '=' + encodeURIComponent(q[k]);
-  }).join('&');
-  bilahMulai_();
-  return fetch(EXEC_URL + '?' + qs, { method: 'GET' })
-    .then(function (r) { return r.json(); })
-    .then(function (j) { bilahJawaban_(); bilahSelesai_(); return tanganiAmplop_(j); })
-    .catch(function () {
-      bilahSelesai_();
-      return { ok: false, error: 'Tidak dapat menghubungi server. Periksa sambungan internet Anda, lalu coba lagi.' };
-    });
+  return apiPost(badan);
 }
-function apiPost(obj) {
+function apiPost(obj, tanpaToken) {
   var badan = {};
   Object.keys(obj || {}).forEach(function (k) { badan[k] = obj[k]; });
-  if (S.token && !badan.token) badan.token = S.token;
+  // Login tidak pernah membawa token basi (v0.7.21).
+  if (!tanpaToken && S.token && !badan.token) badan.token = S.token;
   bilahMulai_();
   return fetch(EXEC_URL, {
     method: 'POST',
@@ -1637,6 +1639,22 @@ function paksaKeluar() {
   hapusSesi_();
   tampilLogin('Sesi berakhir. Silakan masuk lagi.');
 }
+// Kosongkan SEMUA field sandi + kembalikan type=password dan
+// ikon mata (v0.7.21): sandi tidak tertinggal terlihat/terisi
+// sesudah login gagal/sukses, ganti sukses, atau tampilLogin —
+// termasuk field yang sedang ditampilkan sebagai teks.
+function kosongkanSandi_() {
+  ['in-sandi', 'set-sandi-lama', 'set-sandi-baru', 'set-sandi-baru2',
+   'sandi-lama', 'sandi-baru', 'sandi-baru2'].forEach(function (id) {
+    var el = $(id);
+    if (el) { el.value = ''; el.type = 'password'; }
+  });
+  document.querySelectorAll('.sandi-sementara').forEach(function (el) {
+    el.value = ''; el.type = 'password';
+  });
+  document.querySelectorAll('#btn-mata .msr, .mata-sandi .msr')
+    .forEach(function (el) { el.textContent = 'visibility_off'; });
+}
 function tampilLogin(teks) {
   tombolSelesai_($('btn-keluar'));
   $('rangka').classList.add('sembunyi');
@@ -1645,7 +1663,9 @@ function tampilLogin(teks) {
   // padding-bottom badan + mengunci geser selama Login.
   document.body.classList.add('di-login');
   S.laman = 'v-login';
-  $('in-sandi').value = '';
+  S.sandiGate = false;
+  $('dialog-sandi').classList.add('sembunyi');
+  kosongkanSandi_();
   pesan('login-pesan', teks || '', false);
   window.scrollTo(0, 0);
 }
@@ -1931,21 +1951,28 @@ function masukMenu() {
   tampil('v-menu');
   return muatKonteks(S.semester);
 }
-$('btn-masuk').addEventListener('click', function () {
+$('form-login').addEventListener('submit', function (e) {
+  e.preventDefault();
   var kode = $('in-kode').value.trim();
   var sandi = $('in-sandi').value;
   var btn = $('btn-masuk');
+  if (!kode || !sandi) {
+    pesan('login-pesan', 'Isi kode guru dan kata sandi.', false);
+    return;
+  }
   if (!tombolMulai_(btn, 'Masuk…')) return;
   pesan('login-pesan', '', false);
   S.ingat = !!($('in-ingat') && $('in-ingat').checked);
-  apiPost({ aksi: 'login', kode: kode, sandi: sandi }).then(function (j) {
+  apiPost({ aksi: 'login', kode: kode, sandi: sandi }, true).then(function (j) {
     if (!j.ok) {
       tombolSelesai_(btn);
+      kosongkanSandi_();
       // Pesan server ditampilkan apa adanya (seragam untuk semua
       // kegagalan masuk, dari apiMasuk).
       pesan('login-pesan', j.error, false);
       return;
     }
+    kosongkanSandi_();
     S.token = j.data.token;
     S.sesi = j.data.sesi;
     S.sandiDitunda = false;
@@ -1967,9 +1994,14 @@ $('btn-mata').addEventListener('click', function () {
   this.innerHTML = '<span class="msr k20">' +
     (tampilSandi ? 'visibility' : 'visibility_off') + '</span>';
 });
-[$('in-kode'), $('in-sandi')].forEach(function (el) {
-  el.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') $('btn-masuk').click();
+document.querySelectorAll('.mata-sandi').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var inp = $(btn.getAttribute('data-sasaran'));
+    if (!inp) return;
+    var tampilSandi = inp.type === 'password';
+    inp.type = tampilSandi ? 'text' : 'password';
+    btn.querySelector('.msr').textContent =
+      tampilSandi ? 'visibility' : 'visibility_off';
   });
 });
 function keluar() {
@@ -4336,6 +4368,11 @@ function gantiSandiKirim_(lama, baru, baru2, btn, idPesan, sesudah) {
     pesan(idPesan, 'Kata sandi baru minimal 8 karakter.', false);
     return Promise.resolve(false);
   }
+  if (baru !== baru.trim()) {
+    pesan(idPesan, 'Kata sandi baru tidak boleh diawali atau ' +
+      'diakhiri spasi. Hapus spasi di awal/akhir, lalu coba lagi.', false);
+    return Promise.resolve(false);
+  }
   if (baru !== baru2) {
     pesan(idPesan, 'Ulangi kata sandi baru tidak sama.', false);
     return Promise.resolve(false);
@@ -4359,6 +4396,7 @@ function gantiSandiKirim_(lama, baru, baru2, btn, idPesan, sesudah) {
         simpanSesi_();
       }
       if (S.sesi) S.sesi.wajibGanti = '';
+      kosongkanSandi_();
       segarkanPengingatSandi_();
       pesan(idPesan, j.data.pesan || 'Kata sandi berhasil diganti.', true);
       if (sesudah) sesudah();
@@ -4573,6 +4611,8 @@ function lencanaAkun_(a, guru) {
   if (a.nonaktif) h += '<span class="lencana-status nonaktif">Nonaktif</span>';
   if (a.admin) h += '<span class="lencana-status admin">Admin</span>';
   if (a.wajibGanti === 'YA') h += '<span class="lencana-status wajib">Wajib ganti sandi</span>';
+  if (a.terkunciMasuk) h += '<span class="lencana-status nonaktif">Terkunci masuk</span>';
+  if (a.terkunciGanti) h += '<span class="lencana-status nonaktif">Terkunci ganti sandi</span>';
   return h;
 }
 function barisAkunHtml_(a, pertama, guru) {
@@ -4589,7 +4629,8 @@ function barisAkunHtml_(a, pertama, guru) {
     '</button>' +
     '<button type="button" class="tombol rangka kecil" data-aksi="aktif" data-beri="' +
     (a.nonaktif ? '1' : '0') + '">' + (a.nonaktif ? 'Aktifkan' : 'Nonaktifkan') +
-    '</button></div>';
+    '</button>' +
+    '<button type="button" class="tombol rangka kecil" data-aksi="bukaKunci">Buka Kunci</button></div>';
   if (guru) {
     h += '<div class="akun-wali"><select class="wali-pilih masukan">' +
       '<option value="">— bukan wali kelas —</option>' +
@@ -4600,7 +4641,7 @@ function barisAkunHtml_(a, pertama, guru) {
       '<button type="button" class="tombol rangka kecil" data-aksi="wali">Tetapkan Wali</button></div>';
   }
   h += '<div class="akun-reset">' +
-    '<input type="password" class="masukan sandi-sementara" placeholder="Kata sandi sementara (min. 8)">' +
+    '<input type="password" class="masukan sandi-sementara" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Kata sandi sementara (min. 8)">' +
     '<button type="button" class="tombol rangka kecil" data-aksi="reset">Setel Ulang Sandi</button></div>';
   return h + '</div>';
 }
@@ -4657,6 +4698,10 @@ function pasangAksiAkun_(wadah) {
         if (!window.confirm('Setel ulang kata sandi kode ' + kode +
           '? Sampaikan kata sandi sementara secara pribadi; beliau wajib menggantinya sesudah masuk.')) return;
         aksiAkun_('adminResetSandi', { kodeTarget: kode, sandiSementara: sandi }, b);
+      } else if (aksi === 'bukaKunci') {
+        if (!window.confirm('Buka kunci pembatas kode ' + kode +
+          '? Penghitung gagal masuk/ganti dihapus; kata sandi beliau TIDAK berubah.')) return;
+        aksiAkun_('adminBukaKunci', { kodeTarget: kode }, b);
       }
     });
   });
@@ -4846,7 +4891,7 @@ setInterval(function () {
   apiGet('ping').then(function (j) {
     var el = $('api-status');
     if (j.ok) {
-      el.textContent = 'Server terhubung • API v' + j.data.versi;
+      el.textContent = 'Server terhubung • API v' + j.data.versi + ' • Klien v' + KLIEN_VERSI;
     } else {
       el.textContent = 'Server tidak terjangkau — periksa sambungan internet Anda.';
     }
@@ -4863,7 +4908,7 @@ setInterval(function () {
   S.token = token;
   muatTampil('Memeriksa sesi…');
   apiGet('cekSesi').then(function (j) {
-    if (!j.ok) { muatSembunyi(); tampilLogin(''); return; }
+    if (!j.ok) { muatSembunyi(); hapusSesi_(); tampilLogin(''); return; }
     S.sesi = j.data.sesi;
     S.semesterAktif = j.data.semesterAktif || 'Gasal';
     S.semester = S.semesterAktif;
