@@ -1182,6 +1182,7 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
       <span class="meta" id="rapor-b-meta"></span>
     </div>
     <div id="rapor-b-pesan" class="pesan"></div>
+    <button id="btn-rapor-unduh-semua" class="tombol tombol-blok sembunyi" type="button" style="margin-bottom:12px"><span class="msr k20">download</span>Unduh Semua</button>
     <div class="kartu-tabel">
       <div class="kepala-daftar"><span style="text-align:center">No</span><span class="tengah">Nama</span><span class="kanan">Rapor</span></div>
       <div id="rapor-b-daftar"></div>
@@ -4002,6 +4003,13 @@ function muatRaporMurid(rombel) {
       $('rapor-b-tags').innerHTML = tagsHtml(j.data.semester, j.data.rombel);
       $('penanda-rapor-b').textContent = 'Dimuat ' + jamSekarang();
       $('rapor-b-meta').textContent = (j.data.murid || []).length + ' Siswa';
+      // Unduh Semua (v0.7.18): hanya wali rombel ini/admin;
+      // server menegakkan gerbang yang sama.
+      var bolehSemua = !!(S.sesi && (S.sesi.admin ||
+        (S.konteks && (S.konteks.rombelSaya || []).some(
+          function (r) { return r.rombel === j.data.rombel; }))));
+      $('btn-rapor-unduh-semua').classList.toggle('sembunyi',
+        !bolehSemua);
       if (j.data.peringatan && j.data.peringatan.length) {
         pesan('rapor-b-pesan', 'Peringatan berkas: ' +
           j.data.peringatan.join(' '), false);
@@ -4031,6 +4039,23 @@ function muatRaporMurid(rombel) {
       return true;
     });
 }
+
+$('btn-rapor-unduh-semua').addEventListener('click', function () {
+  var rp = S.rapor;
+  if (!rp) return;
+  var btn = $('btn-rapor-unduh-semua');
+  if (!tombolMulai_(btn, 'Membuat PDF semua murid…')) return;
+  apiPost({ aksi: 'raporPdfSemua', semester: rp.semester,
+    rombel: rp.rombel }).then(function (j) {
+    tombolSelesai_(btn);
+    if (!j.ok) {
+      if (!j.sesiBerakhir) pesan('rapor-b-pesan', j.error, false);
+      return;
+    }
+    unduhBase64_(j.data.nama, j.data.base64, 'application/pdf');
+    pesan('rapor-b-pesan', 'PDF diunduh: ' + j.data.nama, true);
+  });
+});
 
 // ---------- Pratinjau rapor (#26) + ekspor (#27) + PDF (#28) ----------
 function aksiRaporMurid_(aksi, nis, btn) {
