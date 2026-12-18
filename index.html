@@ -463,6 +463,9 @@ input.nilai.salah{border-color:var(--error);color:var(--error)}
   background:var(--on-primary-fixed-var);color:#fff}
 .peringkat-baris .skor{font-variant-numeric:tabular-nums;flex:none;
   padding-left:8px;font-weight:600}
+.btn-peringkat{display:block;width:100%;min-height:44px;margin-top:10px;
+  border:1px solid var(--teal-cont);border-radius:8px;background:none;
+  color:var(--primary);font-size:14px;line-height:20px;font-weight:600}
 
 /* ---------- catatan per murid ---------- */
 .kartu-murid .nama{display:block;margin-bottom:8px}
@@ -720,6 +723,15 @@ body.di-login #v-login{height:100dvh;overflow-y:auto;
 .btn-aksi.teal{color:var(--teal)} .btn-aksi.redup{color:var(--redup)}
 .btn-aksi:disabled{opacity:.55;cursor:wait}
 .btn-aksi.sibuk{cursor:wait}
+/* Unduh Semua rapor satu rombel jadi 1 PDF (14 Des 2026) */
+.rapor-semua-baris{display:flex;gap:8px;align-items:stretch;margin:0 0 8px}
+.rapor-semua-baris .tombol:first-child{flex:1;min-width:0}
+.rapor-semua-bantu{margin:0 0 12px}
+.rapor-semua-status{margin:0 0 12px}
+.kartu-semua-wali h2{font-size:14px;line-height:20px;font-weight:600;
+  color:var(--primary);text-transform:uppercase;margin:0 0 4px}
+.kartu-semua-wali .rapor-semua-baris{margin-top:10px}
+.kartu-semua-wali .rapor-semua-status{margin-bottom:0}
 .kepala-daftar{display:grid;grid-template-columns:44px 1fr auto;gap:4px;
   padding:10px 8px;font-size:12px;font-weight:700;color:var(--redup);
   text-transform:uppercase;border-bottom:1px solid var(--garis)}
@@ -1172,6 +1184,9 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
     </div>
     <div class="baris-muat"><span class="ket-kecil" id="penanda-rapor"></span><button id="btn-muatulang-rapor" class="tombol rangka kecil" type="button">Muat ulang</button></div>
     <div id="rapor-pesan" class="pesan"></div>
+    <!-- Unduh Semua: tampil hanya untuk rombel yang dibimbing
+         pengguna ini sebagai wali kelas (diisi renderTombolSemuaWali_) -->
+    <div id="rapor-a-semua"></div>
     <div id="rapor-daftar"></div>
   </section>
 
@@ -1185,7 +1200,12 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
       <span class="meta" id="rapor-b-meta"></span>
     </div>
     <div id="rapor-b-pesan" class="pesan"></div>
-    <button id="btn-rapor-unduh-semua" class="tombol tombol-blok sembunyi" type="button" style="margin-bottom:12px"><span class="msr k20">download</span>Unduh Semua</button>
+    <div class="rapor-semua-baris">
+      <button id="btn-rapor-semua" class="tombol teal btn-unduh-semua" type="button"><span class="msr k20">download</span><span id="btn-rapor-semua-label">Unduh Semua — 1 PDF</span></button>
+      <button id="btn-rapor-semua-batal" class="tombol rangka sembunyi" type="button">Batal</button>
+    </div>
+    <p class="ket-kecil rapor-semua-bantu">Rapor semua murid rombel ini digabung jadi satu berkas PDF, urut sesuai daftar di bawah. Pembuatannya berjalan satu per satu, jadi bisa memakan waktu beberapa saat.</p>
+    <div id="rapor-semua-status" class="pesan rapor-semua-status" role="status" aria-live="polite"></div>
     <div class="kartu-tabel">
       <div class="kepala-daftar"><span style="text-align:center">No</span><span class="tengah">Nama</span><span class="kanan">Rapor</span></div>
       <div id="rapor-b-daftar"></div>
@@ -1351,6 +1371,18 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
       </div>
     </div>
   </div>
+  <!-- DIALOG KONFIRMASI (pengganti dialog konfirmasi peramban, yang mati
+       di dalam iframe) -->
+  <div id="dialog-konfirmasi" class="lapisan sembunyi">
+    <div class="dialog-kartu">
+      <h3 class="t-title-lg" style="color:var(--primary)">Konfirmasi</h3>
+      <p id="konfirmasi-teks" class="t-body-sm" style="margin-top:8px;font-size:14px;line-height:20px;color:var(--teks)"></p>
+      <div class="dialog-aksi">
+        <button id="konfirmasi-ya" class="tombol tombol-blok" type="button">Ya, Lanjutkan</button>
+        <button id="konfirmasi-batal" class="tombol rangka tombol-blok" type="button">Batal</button>
+      </div>
+    </div>
+  </div>
   <div id="dialog-tersimpan" class="lapisan sembunyi">
     <div class="dialog-kartu kartu-tersimpan">
       <div class="ikon-tersimpan"><span class="msr isi">check_circle</span></div>
@@ -1376,6 +1408,10 @@ button.btn-leger{text-align:left;font:inherit;cursor:pointer;background:var(--ca
   </div>
 </div>
 
+<!-- pdf-lib (klasik/UMD, global PDFLib): menggabungkan PDF rapor
+     per murid menjadi 1 PDF untuk tombol Unduh Semua. Bila CDN ini
+     gagal termuat, muatPdfLib_ mencoba cermin lain saat tombol ditekan. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
 <script>
 // INPUT NILAI RAPOR — CEPAT. Klien statis untuk API GAS v0.6.0.
 // Kontrak (terbukti Fase 2a): baca via GET ?api=1; tulis & login
@@ -1941,6 +1977,12 @@ function muatKonteks(semester) {
     $('menu-guru').disabled = !j.data.mapelSaya.length;
     $('menu-wali').disabled = !j.data.rombelSaya.length;
     semuaSegmenSinkron();
+    // Kartu Unduh Semua di laman Rapor bergantung pada rombelSaya;
+    // segarkan bila konteks baru tiba sesudah laman itu terbuka.
+    if (S.laman === 'v-rapor-a' &&
+        typeof renderTombolSemuaWali_ === 'function') {
+      renderTombolSemuaWali_();
+    }
     if (S.sesi && S.sesi.wajibGanti === 'YA') gerbangSandi_();
     segarkanPengingatSandi_();
     return true;
@@ -2857,6 +2899,7 @@ document.querySelectorAll('#v-rombel [data-seksi]').forEach(function (b) {
   });
 });
 $('btn-ke-statistik').addEventListener('click', function () {
+  peringkatSemua = false;
   pergi('v-statistik', function () { renderStatistik(); tampil('v-statistik'); });
 });
 
@@ -2868,6 +2911,7 @@ function batangHtml(nama, persen) {
     '<span class="persen">' + esc(p) + '%</span></div>' +
     '<div class="batang"><i style="width:' + esc(p) + '%"></i></div></div>';
 }
+var peringkatSemua = false;
 function renderStatistik() {
   var w = S.wali, st = w.statistik || {};
   $('statistik-tags').innerHTML = tagsHtml(w.semester, w.rombel);
@@ -2889,8 +2933,15 @@ function renderStatistik() {
     h += '<div class="pesan sukses" style="display:block">Semua nilai dan catatan rombel ini sudah lengkap.</div>';
   }
   if ((st.peringkat || []).length) {
-    h += '<div class="kartu"><div class="label-seksi">Peringkat Kelas (10 teratas)</div>' +
-      st.peringkat.map(function (p) {
+    // v0.7.34: bawaan 10 teratas, opsi Lihat Semua (Om 18 Des 2026).
+    var tampilPeringkat = peringkatSemua ? st.peringkat
+      : st.peringkat.slice(0, 10);
+    h += '<div class="kartu"><div class="label-seksi">Peringkat Kelas (' +
+      (peringkatSemua ? 'semua ' + st.peringkat.length + ' siswa'
+                      : '10 teratas') +
+      (st.jumlahSiswa ? ' dari ' + st.jumlahSiswa + ' siswa' : '') +
+      ')</div>' +
+      tampilPeringkat.map(function (p) {
         var kelas = p.peringkat <= 3 ? ' t' + p.peringkat : '';
         return '<div class="peringkat-baris' + kelas + '">' +
           '<span class="kiri"><span class="lencana-peringkat">' +
@@ -2898,9 +2949,21 @@ function renderStatistik() {
           esc(p.nama) + '</span></span>' +
           '<span class="skor">' + esc(p.rata) +
           ' <span class="ket-kecil">(' + esc(p.n) + ' mapel)</span></span></div>';
-      }).join('') + '</div>';
+      }).join('') +
+      (st.peringkat.length > 10
+        ? '<button type="button" class="btn-peringkat" ' +
+          'id="btn-peringkat-semua">' +
+          (peringkatSemua ? 'Tampilkan 10 Teratas'
+                          : 'Lihat Semua (' + st.peringkat.length +
+                            ' siswa)') + '</button>'
+        : '') + '</div>';
   }
   $('statistik-isi').innerHTML = h;
+  var btnPeringkat = $('btn-peringkat-semua');
+  if (btnPeringkat) btnPeringkat.addEventListener('click', function () {
+    peringkatSemua = !peringkatSemua;
+    renderStatistik();
+  });
 }
 
 // ---------- catatan (akademik / karakter) ----------
@@ -3948,15 +4011,21 @@ segarkanJam();
 // POST text/plain JSON; amplop {ok,data|error}; konflik ditangani
 // pola yang ada; sesiBerakhir ditangani tanganiAmplop_.
 
-function unduhBase64_(nama, base64, mime) {
+function base64KeBytes_(base64) {
   var byte = atob(base64);
   var arr = new Uint8Array(byte.length);
   for (var i = 0; i < byte.length; i++) arr[i] = byte.charCodeAt(i);
-  var url = URL.createObjectURL(new Blob([arr], { type: mime }));
+  return arr;
+}
+function unduhBlob_(nama, blob) {
+  var url = URL.createObjectURL(blob);
   var a = document.createElement('a');
   a.href = url; a.download = nama;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+}
+function unduhBase64_(nama, base64, mime) {
+  unduhBlob_(nama, new Blob([base64KeBytes_(base64)], { type: mime }));
 }
 function eksporTeks_(nama, isi, mime) {
   var url = URL.createObjectURL(new Blob([isi], { type: mime }));
@@ -3975,8 +4044,259 @@ function grupTingkat_(daftar) {
   return grup;
 }
 
+// ---------- Unduh Semua rapor satu rombel (14 Des 2026) ----------
+// Permintaan Om: sesudah wali kelas menekan tombol Rapor ada tombol
+// Unduh Semua — rapor semua murid kelas yang dibimbing terunduh jadi
+// 1 berkas PDF. Server hanya menyediakan raporPdf per murid, jadi
+// klien meminta PDF tiap murid satu per satu mengikuti urutan daftar
+// (PDF dari server apa adanya, termasuk tinggi baris per murid),
+// lalu menggabungkan halamannya di peramban dengan pdf-lib. Bila
+// satu murid gagal sesudah satu kali coba ulang, gabungan TIDAK
+// diunduh agar tidak ada berkas yang tampak lengkap padahal ada
+// murid yang tertinggal.
+var semuaRapor_ = { jalan: false, batal: false };
+
+function statusSemua_(id, teks, jenis) {
+  if (jenis === 'info') pesanInfo(id, teks);
+  else pesan(id, teks, jenis === 'sukses');
+}
+function muatPdfLib_() {
+  if (typeof PDFLib !== 'undefined' && PDFLib.PDFDocument) {
+    return Promise.resolve(true);
+  }
+  var cermin = [
+    'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',
+    'https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js'
+  ];
+  function coba(i) {
+    if (i >= cermin.length) return Promise.resolve(false);
+    return new Promise(function (selesai) {
+      var s = document.createElement('script');
+      s.src = cermin[i];
+      s.onload = function () {
+        selesai(typeof PDFLib !== 'undefined' && !!PDFLib.PDFDocument);
+      };
+      s.onerror = function () { selesai(false); };
+      document.head.appendChild(s);
+    }).then(function (ok) { return ok ? true : coba(i + 1); });
+  }
+  return coba(0);
+}
+function segarkanLabelSemuaB_() {
+  var n = (S.rapor && S.rapor.murid) ? S.rapor.murid.length : 0;
+  // Selama Unduh Semua berjalan, isi tombol B adalah spinner
+  // progres sehingga span labelnya sedang tidak ada.
+  var label = $('btn-rapor-semua-label');
+  if (label) {
+    label.textContent =
+      'Unduh Semua — 1 PDF' + (n ? ' (' + n + ' murid)' : '');
+  }
+  if (!semuaRapor_.jalan) $('btn-rapor-semua').disabled = !n;
+}
+// Kartu Unduh Semua di laman Rapor (v-rapor-a): hanya rombel yang
+// dibimbing pengguna ini sebagai wali kelas.
+function renderTombolSemuaWali_() {
+  var wadah = $('rapor-a-semua');
+  if (!wadah) return;
+  var daftar = (S.konteks && S.konteks.rombelSaya) || [];
+  if (!daftar.length) { wadah.innerHTML = ''; return; }
+  wadah.innerHTML = '<div class="kartu kartu-semua-wali">' +
+    '<h2>Kelas yang Anda Bimbing</h2>' +
+    '<p class="ket-kecil">Unduh rapor semua murid kelas Anda ' +
+    'semester ' + esc(S.semester) + ' sebagai satu berkas PDF.</p>' +
+    daftar.map(function (r) {
+      return '<div class="rapor-semua-baris">' +
+        '<button class="tombol teal btn-unduh-semua" type="button" ' +
+        (semuaRapor_.jalan ? 'disabled ' : '') +
+        'data-semua-rombel="' + esc(r.rombel) + '">' +
+        '<span class="msr k20">download</span><span>Unduh Semua ' +
+        esc(r.rombel) + ' — 1 PDF' +
+        (r.murid ? ' (' + esc(r.murid) + ' murid)' : '') +
+        '</span></button>' +
+        '<button class="tombol rangka btn-semua-batal sembunyi" ' +
+        'type="button">Batal</button></div>';
+    }).join('') +
+    '<div id="rapor-a-semua-status" class="pesan rapor-semua-status" ' +
+    'role="status" aria-live="polite"></div></div>';
+  wadah.querySelectorAll('[data-semua-rombel]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var batal = b.parentNode.querySelector('.btn-semua-batal');
+      unduhSemuaRapor_(S.semester, b.getAttribute('data-semua-rombel'),
+        null, b, 'rapor-a-semua-status', batal);
+    });
+  });
+}
+function ambilPdfMurid_(semester, rombel, nis, percobaan) {
+  return apiPost({ aksi: 'raporPdf', semester: semester,
+    rombel: rombel, nis: nis }).then(function (j) {
+    if (j.ok || j.sesiBerakhir || percobaan >= 1) return j;
+    return new Promise(function (selesai) {
+      setTimeout(selesai, 1000);
+    }).then(function () {
+      return ambilPdfMurid_(semester, rombel, nis, percobaan + 1);
+    });
+  });
+}
+function unduhSemuaRapor_(semester, rombel, muridDiketahui, btn,
+    statusId, btnBatal) {
+  if (semuaRapor_.jalan || !rombel) return Promise.resolve(false);
+  semuaRapor_.jalan = true;
+  semuaRapor_.batal = false;
+  var labelAsli = btn ? btn.innerHTML : '';
+  var terkunci = [];
+  function kunci(el) {
+    if (el && !el.disabled) { el.disabled = true; terkunci.push(el); }
+  }
+  document.querySelectorAll('.btn-unduh-semua').forEach(kunci);
+  document.querySelectorAll('#rapor-b-daftar [data-aksi]').forEach(kunci);
+  function labelBtn(teks) {
+    if (btn && document.body.contains(btn)) {
+      btn.innerHTML = '<span class="putar kecil" aria-hidden="true">' +
+        '</span><span>' + esc(teks) + '</span>';
+    }
+  }
+  if (btn) { btn.disabled = true; btn.classList.add('sibuk'); }
+  labelBtn('Menyiapkan…');
+  if (btnBatal) {
+    btnBatal.classList.remove('sembunyi');
+    btnBatal.onclick = function () {
+      semuaRapor_.batal = true;
+      btnBatal.disabled = true;
+      statusSemua_(statusId, 'Membatalkan sesudah murid yang sedang ' +
+        'dibuat selesai…', 'info');
+    };
+  }
+  function beres() {
+    semuaRapor_.jalan = false;
+    terkunci.forEach(function (el) { el.disabled = false; });
+    // Tombol bisa saja dirender ulang selagi proses berjalan
+    // (muat ulang / ganti semester); aktifkan yang kini tampil.
+    document.querySelectorAll(
+      '.btn-unduh-semua, #rapor-b-daftar [data-aksi]')
+      .forEach(function (el) { el.disabled = false; });
+    if (btn && document.body.contains(btn)) {
+      btn.disabled = false;
+      btn.classList.remove('sibuk');
+      btn.innerHTML = labelAsli;
+    }
+    if (btnBatal) {
+      btnBatal.classList.add('sembunyi');
+      btnBatal.disabled = false;
+      btnBatal.onclick = null;
+    }
+    segarkanLabelSemuaB_();
+  }
+  statusSemua_(statusId, 'Menyiapkan penggabung PDF…', 'info');
+  return muatPdfLib_().then(function (adaLib) {
+    if (!adaLib) {
+      throw { pesanSemua_: 'Pustaka penggabung PDF tidak termuat. ' +
+        'Periksa sambungan internet Anda, lalu coba lagi.' };
+    }
+    if (muridDiketahui && muridDiketahui.length) return muridDiketahui;
+    statusSemua_(statusId, 'Memuat daftar murid ' + rombel + '…', 'info');
+    return apiGet('raporMurid', { semester: semester, rombel: rombel })
+      .then(function (j) {
+        if (!j.ok) throw j;
+        return j.data.murid || [];
+      });
+  }).then(function (murid) {
+    if (!murid.length) {
+      throw { pesanSemua_: 'Tidak ada murid pada rombel ' + rombel +
+        ' semester ' + semester + '.' };
+    }
+    var base64s = [];
+    function langkah(i) {
+      if (semuaRapor_.batal) throw { batalSemua_: true };
+      if (i >= murid.length) return base64s;
+      var m = murid[i];
+      statusSemua_(statusId, 'Membuat rapor ' + (i + 1) + ' dari ' +
+        murid.length + ' — ' + m.nama + '…', 'info');
+      labelBtn('Membuat ' + (i + 1) + '/' + murid.length + '…');
+      return ambilPdfMurid_(semester, rombel, m.nis, 0)
+        .then(function (j) {
+          if (!j.ok) throw { muridGagal_: m, galat: j };
+          if (!j.data || !j.data.base64) {
+            throw { muridGagal_: m,
+              galat: { error: 'PDF dari server kosong.' } };
+          }
+          base64s.push(j.data.base64);
+          return langkah(i + 1);
+        });
+    }
+    return langkah(0).then(function () {
+      return { murid: murid, base64s: base64s };
+    });
+  }).then(function (hasil) {
+    if (semuaRapor_.batal) throw { batalSemua_: true };
+    statusSemua_(statusId, 'Menggabungkan ' + hasil.murid.length +
+      ' rapor jadi satu PDF…', 'info');
+    labelBtn('Menggabungkan…');
+    return PDFLib.PDFDocument.create().then(function (gabungan) {
+      function salin(i) {
+        if (semuaRapor_.batal) throw { batalSemua_: true };
+        if (i >= hasil.base64s.length) return gabungan;
+        return PDFLib.PDFDocument
+          .load(base64KeBytes_(hasil.base64s[i]))
+          .then(function (sumber) {
+            return gabungan.copyPages(sumber,
+              sumber.getPageIndices());
+          }).then(function (halaman) {
+            halaman.forEach(function (h) { gabungan.addPage(h); });
+            return salin(i + 1);
+          });
+      }
+      return salin(0);
+    }).then(function (gabungan) {
+      if (semuaRapor_.batal) throw { batalSemua_: true };
+      var nama = 'Rapor Semua ' + rombel + ' - ' + semester + '.pdf';
+      gabungan.setTitle('Rapor ' + rombel + ' Semester ' + semester);
+      return gabungan.save().then(function (bytes) {
+        unduhBlob_(nama, new Blob([bytes],
+          { type: 'application/pdf' }));
+        statusSemua_(statusId, 'Selesai: ' + hasil.murid.length +
+          ' rapor ' + rombel + ' (' + semester + ') digabung dalam ' +
+          '1 PDF (' + gabungan.getPageCount() + ' halaman): ' + nama,
+          'sukses');
+        beres();
+        return true;
+      });
+    });
+  }).catch(function (e) {
+    if (e && e.batalSemua_) {
+      statusSemua_(statusId,
+        'Unduh Semua dibatalkan. PDF gabungan tidak dibuat.', 'info');
+    } else if (e && e.muridGagal_) {
+      statusSemua_(statusId, 'Gagal membuat rapor ' +
+        e.muridGagal_.nama + ': ' +
+        (e.galat && e.galat.error ? e.galat.error : 'galat server') +
+        ' PDF gabungan tidak diunduh agar tidak ada murid yang ' +
+        'tertinggal. Coba lagi.', 'galat');
+    } else if (e && e.pesanSemua_) {
+      statusSemua_(statusId, e.pesanSemua_, 'galat');
+    } else if (e && e.sesiBerakhir) {
+      statusSemua_(statusId, 'Sesi berakhir. Silakan masuk lagi.',
+        'galat');
+    } else if (e && e.error) {
+      statusSemua_(statusId, e.error, 'galat');
+    } else {
+      statusSemua_(statusId, 'Unduh Semua gagal: ' +
+        (e && e.message ? e.message : e) + '. Coba lagi.', 'galat');
+    }
+    beres();
+    return false;
+  });
+}
+$('btn-rapor-semua').addEventListener('click', function () {
+  var rp = S.rapor;
+  if (!rp) return;
+  unduhSemuaRapor_(rp.semester, rp.rombel, rp.murid, this,
+    'rapor-semua-status', $('btn-rapor-semua-batal'));
+});
+segarkanLabelSemuaB_();
+
 // ---------- Rapor A: pilih rombel (#24) ----------
 function muatRaporDaftar() {
+  renderTombolSemuaWali_();
   muatIsi_($('rapor-daftar'));
   return apiGet('raporRombel').then(function (j) {
     if (!j.ok) {
@@ -4030,18 +4350,14 @@ function muatRaporMurid(rombel) {
         if (!j.sesiBerakhir) pesan('rapor-pesan', j.error, false);
         return false;
       }
-      S.rapor = { semester: j.data.semester, rombel: j.data.rombel };
+      S.rapor = { semester: j.data.semester, rombel: j.data.rombel,
+        murid: j.data.murid || [] };
+      segarkanLabelSemuaB_();
+      statusSemua_('rapor-semua-status', '', 'info');
       if (j.data.folderAktif) $('kepala-folder').textContent = j.data.folderAktif;
       $('rapor-b-tags').innerHTML = tagsHtml(j.data.semester, j.data.rombel);
       $('penanda-rapor-b').textContent = 'Dimuat ' + jamSekarang();
       $('rapor-b-meta').textContent = (j.data.murid || []).length + ' Siswa';
-      // Unduh Semua (v0.7.18): hanya wali rombel ini/admin;
-      // server menegakkan gerbang yang sama.
-      var bolehSemua = !!(S.sesi && (S.sesi.admin ||
-        (S.konteks && (S.konteks.rombelSaya || []).some(
-          function (r) { return r.rombel === j.data.rombel; }))));
-      $('btn-rapor-unduh-semua').classList.toggle('sembunyi',
-        !bolehSemua);
       if (j.data.peringatan && j.data.peringatan.length) {
         pesan('rapor-b-pesan', 'Peringatan berkas: ' +
           j.data.peringatan.join(' '), false);
@@ -4071,23 +4387,6 @@ function muatRaporMurid(rombel) {
       return true;
     });
 }
-
-$('btn-rapor-unduh-semua').addEventListener('click', function () {
-  var rp = S.rapor;
-  if (!rp) return;
-  var btn = $('btn-rapor-unduh-semua');
-  if (!tombolMulai_(btn, 'Membuat PDF semua murid…')) return;
-  apiPost({ aksi: 'raporPdfSemua', semester: rp.semester,
-    rombel: rp.rombel }).then(function (j) {
-    tombolSelesai_(btn);
-    if (!j.ok) {
-      if (!j.sesiBerakhir) pesan('rapor-b-pesan', j.error, false);
-      return;
-    }
-    unduhBase64_(j.data.nama, j.data.base64, 'application/pdf');
-    pesan('rapor-b-pesan', 'PDF diunduh: ' + j.data.nama, true);
-  });
-});
 
 // ---------- Pratinjau rapor (#26) + ekspor (#27) + PDF (#28) ----------
 function aksiRaporMurid_(aksi, nis, btn) {
@@ -4667,6 +4966,30 @@ function muatAkunDaftar_() {
     return true;
   });
 }
+// Konfirmasi dalam halaman (dialog konfirmasi peramban tidak bekerja di
+// dalam iframe): tampilkan teks, jalankan aksi hanya bila Ya ditekan.
+var konfirmasiAksi_ = null;
+function konfirmasi_(teks, aksi) {
+  konfirmasiAksi_ = aksi;
+  $('konfirmasi-teks').textContent = teks;
+  $('dialog-konfirmasi').classList.remove('sembunyi');
+}
+$('konfirmasi-ya').addEventListener('click', function () {
+  $('dialog-konfirmasi').classList.add('sembunyi');
+  var aksi = konfirmasiAksi_;
+  konfirmasiAksi_ = null;
+  if (aksi) aksi();
+});
+$('konfirmasi-batal').addEventListener('click', function () {
+  $('dialog-konfirmasi').classList.add('sembunyi');
+  konfirmasiAksi_ = null;
+});
+$('dialog-konfirmasi').addEventListener('click', function (e) {
+  if (e.target === this) {
+    this.classList.add('sembunyi');
+    konfirmasiAksi_ = null;
+  }
+});
 function pasangAksiAkun_(wadah) {
   if (!wadah) return;
   wadah.querySelectorAll('[data-aksi]').forEach(function (b) {
@@ -4676,16 +4999,19 @@ function pasangAksiAkun_(wadah) {
       var aksi = b.getAttribute('data-aksi');
       if (aksi === 'admin') {
         var beri = b.getAttribute('data-beri') === '1';
-        if (!window.confirm((beri ? 'Berikan peran ADMIN kepada kode '
+        konfirmasi_((beri ? 'Berikan peran ADMIN kepada kode '
           : 'Cabut peran ADMIN dari kode ') + kode +
-          '? Perubahan berlaku pada masuk berikutnya.')) return;
-        aksiAkun_('adminPeran', { kodeTarget: kode, beri: beri }, b);
+          '? Perubahan berlaku pada masuk berikutnya.', function () {
+          aksiAkun_('adminPeran', { kodeTarget: kode, beri: beri }, b);
+        });
       } else if (aksi === 'aktif') {
         var aktif = b.getAttribute('data-beri') === '1';
-        if (!window.confirm((aktif ? 'Aktifkan kembali akun kode '
+        konfirmasi_((aktif ? 'Aktifkan kembali akun kode '
           : 'Nonaktifkan akun kode ') + kode + '?' +
-          (aktif ? '' : ' Beliau tidak dapat masuk aplikasi ini sampai diaktifkan lagi.'))) return;
-        aksiAkun_('adminAktif', { kodeTarget: kode, aktif: aktif }, b);
+          (aktif ? '' : ' Beliau tidak dapat masuk aplikasi ini sampai diaktifkan lagi.'),
+          function () {
+            aksiAkun_('adminAktif', { kodeTarget: kode, aktif: aktif }, b);
+          });
       } else if (aksi === 'wali') {
         aksiAkun_('adminWali', { kodeTarget: kode,
           rombelBaru: baris.querySelector('.wali-pilih').value }, b);
@@ -4695,13 +5021,18 @@ function pasangAksiAkun_(wadah) {
           pesan('akun-pesan', 'Kata sandi sementara minimal 8 karakter.', false);
           return;
         }
-        if (!window.confirm('Setel ulang kata sandi kode ' + kode +
-          '? Sampaikan kata sandi sementara secara pribadi; beliau wajib menggantinya sesudah masuk.')) return;
-        aksiAkun_('adminResetSandi', { kodeTarget: kode, sandiSementara: sandi }, b);
+        konfirmasi_('Setel ulang kata sandi kode ' + kode +
+          '? Sampaikan kata sandi sementara secara pribadi; beliau wajib menggantinya sesudah masuk.',
+          function () {
+            aksiAkun_('adminResetSandi',
+              { kodeTarget: kode, sandiSementara: sandi }, b);
+          });
       } else if (aksi === 'bukaKunci') {
-        if (!window.confirm('Buka kunci pembatas kode ' + kode +
-          '? Penghitung gagal masuk/ganti dihapus; kata sandi beliau TIDAK berubah.')) return;
-        aksiAkun_('adminBukaKunci', { kodeTarget: kode }, b);
+        konfirmasi_('Buka kunci pembatas kode ' + kode +
+          '? Penghitung gagal masuk/ganti dihapus; kata sandi beliau TIDAK berubah.',
+          function () {
+            aksiAkun_('adminBukaKunci', { kodeTarget: kode }, b);
+          });
       }
     });
   });
